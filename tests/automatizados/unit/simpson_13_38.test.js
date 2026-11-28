@@ -157,13 +157,18 @@ describe('simpson13 y simpson38 - precisión y convergencia', () => {
     Math.abs((aproximacion - integralExacta) / integralExacta);
 
   describe('simpson13', () => {
-    test.each([2, 4, 8, 16])(
-      'reduce el error relativo al aumentar n=%i',
-      (n) => {
+    test.each([
+      [2, 5e-4],
+      [4, 3e-5],
+      [8, 2e-6],
+      [16, 1e-7]
+    ])(
+      'reduce el error relativo al aumentar n=%i con tolerancia %s',
+      (n, tolerancia) => {
         const res = simpson13({ f, a: 0, b: 1, n });
 
         expect(res.convergio).toBe(true);
-        expect(errorRelativo(res.resultado)).toBeLessThan(1e-3);
+        expect(errorRelativo(res.resultado)).toBeLessThan(tolerancia);
       }
     );
 
@@ -190,13 +195,18 @@ describe('simpson13 y simpson38 - precisión y convergencia', () => {
   });
 
   describe('simpson38', () => {
-    test.each([3, 6, 12, 24])(
-      'reduce el error relativo al aumentar n=%i',
-      (n) => {
+    test.each([
+      [3, 2e-4],
+      [6, 1e-5],
+      [12, 7e-7],
+      [24, 4e-8]
+    ])(
+      'reduce el error relativo al aumentar n=%i con tolerancia %s',
+      (n, tolerancia) => {
         const res = simpson38({ f, a: 0, b: 1, n });
 
         expect(res.convergio).toBe(true);
-        expect(errorRelativo(res.resultado)).toBeLessThan(1e-3);
+        expect(errorRelativo(res.resultado)).toBeLessThan(tolerancia);
       }
     );
 
