@@ -92,8 +92,6 @@ describe('integracionMonteCarlo - precision y convergencia', () => {
         x => x * x, 0, 1, n
       );
 
-      jest.restoreAllMocks();
-
       return resultado.errorEstandar;
     };
 
@@ -140,7 +138,8 @@ describe('integracionMonteCarlo - precision y convergencia', () => {
     const segundo = integracionMonteCarlo(opciones);
 
     expect(primero.resultado).toBe(segundo.resultado);
-    expect(primero.errorEstandar).toBe(segundo.errorEstandar);
+    expect(primero.iteraciones[0].errorEstandar)
+      .toBe(segundo.iteraciones[0].errorEstandar);
   });
 
   test('mejora la precisión estimada al aumentar las muestras', () => {
