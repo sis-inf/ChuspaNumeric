@@ -118,6 +118,31 @@ describe('Método lineales - Factorización LU', () => {
         expect(result.resultado.x[1]).toBeCloseTo(2, 12);
     });
 
+    test('mantiene un residuo relativo acotado para una matriz escalada', () => {
+        const A = [
+            [4000, 3000],
+            [6000, 3000]
+        ];
+        const b = [10000, 12000];
+
+        const result = lu({ A, b });
+        const x = result.resultado.x;
+
+        // Calcular el residuo A*x - b.
+        const residuos = A.map((fila, i) =>
+            fila.reduce((suma, valor, j) => suma + valor * x[j], 0) - b[i]
+        );
+
+        const residuoAbsoluto = Math.max(
+            ...residuos.map(valor => Math.abs(valor))
+        );
+
+        const normaB = Math.max(...b.map(valor => Math.abs(valor)));
+        const residuoRelativo = residuoAbsoluto / normaB;
+
+        expect(residuoRelativo).toBeLessThan(1e-10);
+    });
+
     test('detecta divergencia cuando la solución no es finita', () => {
         const A = [
             [1e-308, 0],
