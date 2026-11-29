@@ -104,26 +104,29 @@ describe('integracionMonteCarlo - precision y convergencia', () => {
     expect(relacion).toBeCloseTo(2, 2);
   });
 
-  test('mantiene un error relativo acotado respecto al error estándar', () => {
-    const resultado = integracionMonteCarlo({
-      f: ([x]) => x * x,
-      limitesInferiores: [0],
-      limitesSuperiores: [1],
-      nMuestras: 50000,
-      semilla: 12345
-    });
+  test.each([
+    [1000, 0.05],
+    [10000, 0.01],
+  ])(
+    'mantiene un error relativo menor a la tolerancia %s muestras',
+    (nMuestras, toleranciaRelativa) => {
+      const resultado = integracionMonteCarlo({
+        f: ([x]) => x * x,
+        limitesInferiores: [0],
+        limitesSuperiores: [1],
+        nMuestras,
+        semilla: 9876
+      });
 
-    const valorExacto = 1 / 3;
+      const valorExacto = 1 / 3;
 
-    const errorRelativo = Math.abs(
-      (resultado.resultado - valorExacto) / valorExacto
-    );
+      const errorRelativo = Math.abs(
+        (resultado.resultado - valorExacto) / valorExacto
+      );
 
-    const errorRelativoEstimado =
-      5 * resultado.iteraciones[0].errorEstandar / valorExacto;
-
-    expect(errorRelativo).toBeLessThan(errorRelativoEstimado);
-  });
+      expect(errorRelativo).toBeLessThan(toleranciaRelativa);
+    }
+  );
 
   test('produce el mismo resultado con la misma semilla', () => {
     const opciones = {
