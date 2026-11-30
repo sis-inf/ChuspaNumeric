@@ -1,0 +1,64 @@
+name: Publicar Playground en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Construir sitio estático
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v7
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Instalar dependencias y construir el bundle
+        run: npm ci && npm run build
+
+      - name: Generar bundle UMD para el Playground
+        run: npx rollup src/index.js --format umd --name ChuspaNumeric --exports named --file dist/chuspanumeric.umd.js
+
+      - name: Preparar carpeta estática
+        run: |
+          mkdir -p _site/dist
+          cp -r playground _site/playground
+          cp dist/chuspanumeric.umd.js _site/dist/chuspanumeric.umd.js
+          printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=playground/">' > _site/index.html
+
+      - name: Subir artefacto de Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    name: Desplegar en GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Desplegar
+        id: deployment
+        uses: actions/deploy-pages@v5
