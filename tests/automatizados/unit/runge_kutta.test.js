@@ -44,7 +44,7 @@ describe('Métodos EDO - Runge-Kutta 4', () => {
 
     test('valida que f sea una función', () => {
         expect(() => rungeKutta4({ f: 'not a function', x0: 0, y0: 1, h: 0.1, xFinal: 1 }))
-            .toThrow('El argumento debe ser una función');
+            .toThrow("'f' debe ser una función");
     });
 
     test('valida que x0 y y0 sean números', () => {
