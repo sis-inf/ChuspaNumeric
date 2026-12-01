@@ -44,11 +44,10 @@ if (!existsSync(distDir)) {
 }
 
 describe('Consumo real de bundles en dist', () => {
-  const testEsm = existeEsm ? test : test.skip;
-  const testCjs = existeCjs ? test : test.skip;
-  const testUmd = existeUmd ? test : test.skip;
+  const testBundle = existsSync(distDir) ? test : test.skip;
 
-  testEsm('consume correctamente el bundle ESM', async () => {
+  testBundle('consume correctamente el bundle ESM', async () => {
+    expect(existeEsm).toBe(true);
     const modulo = await import(pathToFileURL(archivoEsm).href);
 
     expect(typeof modulo.biseccion).toBe('function');
@@ -74,7 +73,8 @@ describe('Consumo real de bundles en dist', () => {
     expect(resultadoGauss.resultado[1]).toBeCloseTo(3, 10);
   });
 
-  testCjs('consume correctamente el bundle CJS', () => {
+  testBundle('consume correctamente el bundle CJS', () => {
+    expect(existeCjs).toBe(true);
     const modulo = require(archivoCjs);
 
     expect(typeof modulo.biseccion).toBe('function');
@@ -100,7 +100,8 @@ describe('Consumo real de bundles en dist', () => {
     expect(resultadoGauss.resultado[1]).toBeCloseTo(3, 10);
   });
 
-  testUmd('expone el objeto global ChuspaNumeric en UMD', () => {
+  testBundle('expone el objeto global ChuspaNumeric en UMD', () => {
+    expect(existeUmd).toBe(true);
     const contenidoUmd = readFileSync(
       path.join(distDir, archivoUmd),
       'utf8'
