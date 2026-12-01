@@ -7,7 +7,7 @@ describe('derivadaRichardson', () => {
     // d/dx sen(x) = cos(x)
     const exacta = Math.cos(1);
     const h = 0.1;
-    const centrada = diferenciaCentrada(Math.sin, 1, h);
+    const centrada = diferenciaCentrada(Math.sin, 1, h).resultado;
 
     const res = derivadaRichardson({ f: Math.sin, x: 1, h });
 

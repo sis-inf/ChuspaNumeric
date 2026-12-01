@@ -45,11 +45,17 @@ describe('trapecio - integración numérica', () => {
     expect(() => trapecio({ f, a: 0, b: 1, n: -2 })).toThrow();
   });
 
-  test('intervalo inválido (a >= b) lanza error', () => {
+  test('límites iguales producen cero y límites invertidos cambian el signo', () => {
     const f = (x) => x * x;
 
-    expect(() => trapecio({ f, a: 1, b: 1, n: 10 })).toThrow();
-    expect(() => trapecio({ f, a: 2, b: 1, n: 10 })).toThrow();
+    const mismoLimite = trapecio({ f, a: 1, b: 1, n: 10 });
+    const directo = trapecio({ f, a: 1, b: 2, n: 10 });
+    const invertido = trapecio({ f, a: 2, b: 1, n: 10 });
+
+    expect(mismoLimite.convergio).toBe(true);
+    expect(mismoLimite.resultado).toBe(0);
+    expect(invertido.convergio).toBe(true);
+    expect(invertido.resultado).toBeCloseTo(-directo.resultado, 10);
   });
 
   test('las iteraciones contienen i, xi, fxi y area', () => {
