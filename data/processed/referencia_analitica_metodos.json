@@ -471,28 +471,28 @@
     {
       "id": "INT-04",
       "categoria": "integrales_definidas",
-      "nombre": "Logaritmo como área",
-      "descripcion": "Integral de 1/x en [1, e].",
+      "nombre": "Logaritmo natural de 2 como área",
+      "descripcion": "Integral de 1/x en [1, 2]: el área bajo la hipérbola, igual a ln(2).",
       "parametros": {
         "funcion": "1/x",
         "a": 1,
-        "b": 2.718281828459045
+        "b": 2
       },
-      "valor_exacto": "1.00000000000000000000000000000",
-      "valor_exacto_f64": 1.0,
-      "expresion_exacta": "1",
+      "valor_exacto": "0.693147180559945309417232121458",
+      "valor_exacto_f64": 0.6931471805599453,
+      "expresion_exacta": "log(2)",
       "magnitud_comparada": "integral",
-      "verificacion": "Romberg (12 niveles): concuerda con el valor exacto hasta 3.5e-29 (límite del método de verificación)",
+      "verificacion": "Romberg (12 niveles): concuerda con el valor exacto hasta 8.7e-39 (límite del método de verificación)",
       "metodos_sugeridos": [
         {
           "metodo": "trapecio",
           "parametros_numericos": {
             "n": 1000
           },
-          "error_relativo_observado": 2.1e-07,
+          "error_relativo_observado": 9e-08,
           "tolerancia_recomendada": {
             "tipo": "relativa",
-            "valor": 1e-05
+            "valor": 1e-06
           }
         },
         {
@@ -500,14 +500,13 @@
           "parametros_numericos": {
             "n": 1000
           },
-          "error_relativo_observado": 2.9e-13,
+          "error_relativo_observado": 4.3e-14,
           "tolerancia_recomendada": {
             "tipo": "relativa",
-            "valor": 1e-11
+            "valor": 1e-12
           }
         }
-      ],
-      "nota": "El límite superior es el double más cercano a e; el efecto sobre el valor exacto es menor que 2e-17."
+      ]
     },
     {
       "id": "INT-05",
