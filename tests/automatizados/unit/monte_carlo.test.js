@@ -78,6 +78,10 @@ describe('integracionMonteCarlo', () => {
 });
 
 describe('integracionMonteCarlo - precision y convergencia', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   test('el error estándar disminuye aproximadamente con 1/√N', () => {
     const calcularErrorEstandar = (n) => {
       let indice = 0;
