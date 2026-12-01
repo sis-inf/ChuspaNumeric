@@ -23,6 +23,20 @@ const existeEsm = existsSync(archivoEsm);
 const existeCjs = existsSync(archivoCjs);
 const existeUmd = Boolean(archivoUmd);
 
+function verificarBundle(existe, nombre) {
+  if (!existsSync(distDir)) {
+    throw new Error(
+      'No existe la carpeta dist/. Ejecuta "npm run build" antes de validar los bundles.'
+    );
+  }
+
+  if (!existe) {
+    throw new Error(
+      `No se encontró el bundle ${nombre}. Ejecuta "npm run build".`
+    );
+  }
+}
+
 if (!existsSync(distDir)) {
   console.warn(
     'No existe la carpeta dist/. Ejecuta "npm run build" antes de validar los bundles.'
@@ -44,9 +58,22 @@ if (!existsSync(distDir)) {
 }
 
 describe('Consumo real de bundles en dist', () => {
-  const testBundle = existsSync(distDir) ? test : test.skip;
+  function verificarBundle(existe, nombre) {
+    if (!existsSync(distDir)) {
+      throw new Error(
+        'No existe la carpeta dist/. Ejecuta "npm run build" antes de validar los bundles.'
+      );
+    }
 
-  testBundle('consume correctamente el bundle ESM', async () => {
+    if (!existe) {
+      throw new Error(
+        `No se encontró el bundle ${nombre}. Ejecuta "npm run build".`
+      );
+    }
+  }
+
+  test('consume correctamente el bundle ESM', async () => {
+    verificarBundle(existeEsm, 'ESM');
     expect(existeEsm).toBe(true);
     const modulo = await import(pathToFileURL(archivoEsm).href);
 
@@ -73,7 +100,8 @@ describe('Consumo real de bundles en dist', () => {
     expect(resultadoGauss.resultado[1]).toBeCloseTo(3, 10);
   });
 
-  testBundle('consume correctamente el bundle CJS', () => {
+  test('consume correctamente el bundle CJS', () => {
+    verificarBundle(existeCjs, 'CJS');
     expect(existeCjs).toBe(true);
     const modulo = require(archivoCjs);
 
@@ -100,8 +128,9 @@ describe('Consumo real de bundles en dist', () => {
     expect(resultadoGauss.resultado[1]).toBeCloseTo(3, 10);
   });
 
-  testBundle('expone el objeto global ChuspaNumeric en UMD', () => {
-    expect(existeUmd).toBe(true);
+  test('expone y ejecuta métodos del bundle UMD', () => {
+    verificarBundle(existeUmd, 'UMD');
+
     const contenidoUmd = readFileSync(
       path.join(distDir, archivoUmd),
       'utf8'
@@ -109,6 +138,7 @@ describe('Consumo real de bundles en dist', () => {
 
     const contexto = {
       console,
+      performance,
     };
 
     contexto.global = contexto;
@@ -119,5 +149,16 @@ describe('Consumo real de bundles en dist', () => {
 
     expect(contexto.ChuspaNumeric).toBeDefined();
     expect(typeof contexto.ChuspaNumeric).toBe('object');
+    expect(typeof contexto.ChuspaNumeric.biseccion).toBe('function');
+
+    const resultado = contexto.ChuspaNumeric.biseccion({
+      f: (x) => x * x - 4,
+      a: 0,
+      b: 3,
+      tolerancia: 1e-6,
+    });
+
+    expect(resultado.convergio).toBe(true);
+    expect(resultado.resultado).toBeCloseTo(2, 5);
   });
 });
