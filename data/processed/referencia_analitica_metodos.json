@@ -1,0 +1,1217 @@
+{
+  "metadatos": {
+    "titulo": "Referencia analítica de alta precisión para los métodos de ChuspaNumeric",
+    "version": "1.0.0",
+    "descripcion": "Problemas con solución exacta conocida para automatizar estudios de error relativo de la librería. Cada problema indica sus parámetros de entrada, el valor exacto con 30 cifras significativas y la tolerancia relativa recomendada para cada método sugerido.",
+    "total_problemas": 29,
+    "problemas_por_categoria": {
+      "raices_no_lineales": 7,
+      "integrales_definidas": 8,
+      "edo_solucion_cerrada": 6,
+      "derivadas_numericas": 8
+    },
+    "formato": {
+      "valor_exacto": "Cadena decimal con 30 cifras significativas; conserva la precisión que un número JSON no puede representar.",
+      "valor_exacto_f64": "El mismo valor redondeado al double más cercano (lo que se compara en JavaScript).",
+      "notacion_expresiones": "Misma que el Playground: variable x (y en EDO), operador ^ para potencias y funciones sin, cos, tan, exp, log (natural), sqrt, abs, pow, constantes pi y e.",
+      "parametros": {
+        "raices_no_lineales": "funcion, derivada (para Newton-Raphson), intervalo [a, b] y aproximación inicial x0.",
+        "integrales_definidas": "funcion y límites a, b.",
+        "edo_solucion_cerrada": "f(x, y) de y' = f(x, y), condición inicial (x0, y0) y xFinal; se compara y(xFinal).",
+        "derivadas_numericas": "funcion, punto x y orden de la derivada (1 o 2)."
+      },
+      "error_relativo": "|aproximación - valor_exacto| / |valor_exacto|."
+    },
+    "tolerancias": {
+      "criterio": "Cada tolerancia_recomendada es la potencia de 10 inmediatamente superior a 10 veces el error relativo observado al ejecutar el método con los parametros_numericos sugeridos. Deja un margen de un orden de magnitud para variaciones de redondeo entre plataformas.",
+      "observado_con": "Métodos de src/ en la rama dev, ejecutados con Node.js; el error observado se guarda en error_relativo_observado.",
+      "advertencia": "La tolerancia depende del método y de sus parámetros numéricos: no es un límite para cualquier valor de n o h."
+    },
+    "como_se_obtuvo": "Los valores exactos provienen de formas cerradas evaluadas con aritmética decimal de 60 dígitos y se verificaron con un procedimiento independiente (campo verificacion de cada problema)."
+  },
+  "problemas": [
+    {
+      "id": "NL-01",
+      "categoria": "raices_no_lineales",
+      "nombre": "Raíz cuadrada de 2",
+      "descripcion": "Raíz positiva de x^2 - 2 = 0.",
+      "parametros": {
+        "funcion": "x^2 - 2",
+        "derivada": "2*x",
+        "a": 1,
+        "b": 2,
+        "x0": 1
+      },
+      "valor_exacto": "1.41421356237309504880168872421",
+      "valor_exacto_f64": 1.4142135623730951,
+      "expresion_exacta": "sqrt(2)",
+      "magnitud_comparada": "raíz",
+      "verificacion": "residuo |f(raíz)| = 0.0e+00 en aritmética de 60 dígitos; cambio de signo en [a, b]",
+      "metodos_sugeridos": [
+        {
+          "metodo": "biseccion",
+          "parametros_numericos": {
+            "a": 1,
+            "b": 2,
+            "tolerancia": 1e-12,
+            "maxIter": 100
+          },
+          "error_relativo_observado": 4.7e-13,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-11
+          }
+        },
+        {
+          "metodo": "newtonRaphson",
+          "parametros_numericos": {
+            "x0": 1,
+            "tolerancia": 1e-12,
+            "maxIter": 50
+          },
+          "error_relativo_observado": 1.6e-16,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-14
+          }
+        }
+      ]
+    },
+    {
+      "id": "NL-02",
+      "categoria": "raices_no_lineales",
+      "nombre": "Cúbica x^3 - x - 2",
+      "descripcion": "Única raíz real (fórmula de Cardano). Es la función por defecto del Playground.",
+      "parametros": {
+        "funcion": "x^3 - x - 2",
+        "derivada": "3*x^2 - 1",
+        "a": 1,
+        "b": 2,
+        "x0": 1.5
+      },
+      "valor_exacto": "1.52137970680456756960408083225",
+      "valor_exacto_f64": 1.5213797068045676,
+      "expresion_exacta": "cbrt(1 + sqrt(26/27)) + cbrt(1 - sqrt(26/27))",
+      "magnitud_comparada": "raíz",
+      "verificacion": "residuo |f(raíz)| = 1.0e-59 en aritmética de 60 dígitos; cambio de signo en [a, b]",
+      "metodos_sugeridos": [
+        {
+          "metodo": "biseccion",
+          "parametros_numericos": {
+            "a": 1,
+            "b": 2,
+            "tolerancia": 1e-12,
+            "maxIter": 100
+          },
+          "error_relativo_observado": 5.6e-13,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-11
+          }
+        },
+        {
+          "metodo": "newtonRaphson",
+          "parametros_numericos": {
+            "x0": 1.5,
+            "tolerancia": 1e-12,
+            "maxIter": 50
+          },
+          "error_relativo_observado": 0,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-14
+          }
+        }
+      ]
+    },
+    {
+      "id": "NL-03",
+      "categoria": "raices_no_lineales",
+      "nombre": "Logaritmo natural de 3",
+      "descripcion": "Raíz de e^x - 3 = 0.",
+      "parametros": {
+        "funcion": "exp(x) - 3",
+        "derivada": "exp(x)",
+        "a": 1,
+        "b": 2,
+        "x0": 1
+      },
+      "valor_exacto": "1.09861228866810969139524523692",
+      "valor_exacto_f64": 1.0986122886681098,
+      "expresion_exacta": "log(3)",
+      "magnitud_comparada": "raíz",
+      "verificacion": "residuo |f(raíz)| = 1.0e-59 en aritmética de 60 dígitos; cambio de signo en [a, b]",
+      "metodos_sugeridos": [
+        {
+          "metodo": "biseccion",
+          "parametros_numericos": {
+            "a": 1,
+            "b": 2,
+            "tolerancia": 1e-12,
+            "maxIter": 100
+          },
+          "error_relativo_observado": 6.7e-13,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-11
+          }
+        },
+        {
+          "metodo": "newtonRaphson",
+          "parametros_numericos": {
+            "x0": 1,
+            "tolerancia": 1e-12,
+            "maxIter": 50
+          },
+          "error_relativo_observado": 0,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-14
+          }
+        }
+      ]
+    },
+    {
+      "id": "NL-04",
+      "categoria": "raices_no_lineales",
+      "nombre": "Raíz cúbica de 2",
+      "descripcion": "Raíz real de x^3 - 2 = 0.",
+      "parametros": {
+        "funcion": "x^3 - 2",
+        "derivada": "3*x^2",
+        "a": 1,
+        "b": 2,
+        "x0": 1
+      },
+      "valor_exacto": "1.25992104989487316476721060728",
+      "valor_exacto_f64": 1.2599210498948732,
+      "expresion_exacta": "cbrt(2)",
+      "magnitud_comparada": "raíz",
+      "verificacion": "residuo |f(raíz)| = 2.0e-59 en aritmética de 60 dígitos; cambio de signo en [a, b]",
+      "metodos_sugeridos": [
+        {
+          "metodo": "biseccion",
+          "parametros_numericos": {
+            "a": 1,
+            "b": 2,
+            "tolerancia": 1e-12,
+            "maxIter": 100
+          },
+          "error_relativo_observado": 1.1e-13,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-11
+          }
+        },
+        {
+          "metodo": "newtonRaphson",
+          "parametros_numericos": {
+            "x0": 1,
+            "tolerancia": 1e-12,
+            "maxIter": 50
+          },
+          "error_relativo_observado": 0,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-14
+          }
+        }
+      ]
+    },
+    {
+      "id": "NL-05",
+      "categoria": "raices_no_lineales",
+      "nombre": "Arco cuyo seno es 1/2",
+      "descripcion": "Raíz de sin(x) - 0.5 = 0 en [0, 1].",
+      "parametros": {
+        "funcion": "sin(x) - 0.5",
+        "derivada": "cos(x)",
+        "a": 0,
+        "b": 1,
+        "x0": 0.5
+      },
+      "valor_exacto": "0.523598775598298873077107230547",
+      "valor_exacto_f64": 0.5235987755982989,
+      "expresion_exacta": "pi/6",
+      "magnitud_comparada": "raíz",
+      "verificacion": "residuo |f(raíz)| = 2.0e-60 en aritmética de 60 dígitos; cambio de signo en [a, b]",
+      "metodos_sugeridos": [
+        {
+          "metodo": "biseccion",
+          "parametros_numericos": {
+            "a": 0,
+            "b": 1,
+            "tolerancia": 1e-12,
+            "maxIter": 100
+          },
+          "error_relativo_observado": 1.1e-12,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-10
+          }
+        },
+        {
+          "metodo": "newtonRaphson",
+          "parametros_numericos": {
+            "x0": 0.5,
+            "tolerancia": 1e-12,
+            "maxIter": 50
+          },
+          "error_relativo_observado": 0,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-14
+          }
+        }
+      ]
+    },
+    {
+      "id": "NL-06",
+      "categoria": "raices_no_lineales",
+      "nombre": "Número e",
+      "descripcion": "Raíz de log(x) - 1 = 0 (log es el logaritmo natural).",
+      "parametros": {
+        "funcion": "log(x) - 1",
+        "derivada": "1/x",
+        "a": 2,
+        "b": 3,
+        "x0": 2
+      },
+      "valor_exacto": "2.71828182845904523536028747135",
+      "valor_exacto_f64": 2.718281828459045,
+      "expresion_exacta": "e",
+      "magnitud_comparada": "raíz",
+      "verificacion": "residuo |f(raíz)| = 0.0e+00 en aritmética de 60 dígitos; cambio de signo en [a, b]",
+      "metodos_sugeridos": [
+        {
+          "metodo": "biseccion",
+          "parametros_numericos": {
+            "a": 2,
+            "b": 3,
+            "tolerancia": 1e-12,
+            "maxIter": 100
+          },
+          "error_relativo_observado": 2.5e-14,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-12
+          }
+        },
+        {
+          "metodo": "newtonRaphson",
+          "parametros_numericos": {
+            "x0": 2,
+            "tolerancia": 1e-12,
+            "maxIter": 50
+          },
+          "error_relativo_observado": 0,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-14
+          }
+        }
+      ]
+    },
+    {
+      "id": "NL-07",
+      "categoria": "raices_no_lineales",
+      "nombre": "Raíz triple mal condicionada",
+      "descripcion": "Raíz de multiplicidad 3 de (x-1)^3 escrita expandida. Cerca de x = 1 el ruido de redondeo domina el signo de f, por lo que la precisión alcanzable es mucho menor que en una raíz simple.",
+      "parametros": {
+        "funcion": "x^3 - 3*x^2 + 3*x - 1",
+        "derivada": "3*x^2 - 6*x + 3",
+        "a": 0,
+        "b": 3,
+        "x0": 3
+      },
+      "valor_exacto": "1.00000000000000000000000000000",
+      "valor_exacto_f64": 1.0,
+      "expresion_exacta": "1",
+      "magnitud_comparada": "raíz",
+      "verificacion": "residuo |f(raíz)| = 0.0e+00 en aritmética de 60 dígitos; cambio de signo en [a, b]",
+      "metodos_sugeridos": [
+        {
+          "metodo": "biseccion",
+          "parametros_numericos": {
+            "a": 0,
+            "b": 3,
+            "tolerancia": 1e-12,
+            "maxIter": 100
+          },
+          "error_relativo_observado": 7.6e-06,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 0.0001
+          }
+        }
+      ],
+      "nota": "Solo se sugiere bisección: Newton-Raphson converge linealmente en raíces múltiples."
+    },
+    {
+      "id": "INT-01",
+      "categoria": "integrales_definidas",
+      "nombre": "Parábola",
+      "descripcion": "Integral de x^2 en [0, 1].",
+      "parametros": {
+        "funcion": "x^2",
+        "a": 0,
+        "b": 1
+      },
+      "valor_exacto": "0.333333333333333333333333333333",
+      "valor_exacto_f64": 0.3333333333333333,
+      "expresion_exacta": "1/3",
+      "magnitud_comparada": "integral",
+      "verificacion": "Romberg (12 niveles): concuerda con el valor exacto hasta 0.0e+00 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "trapecio",
+          "parametros_numericos": {
+            "n": 1000
+          },
+          "error_relativo_observado": 5e-07,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-05
+          }
+        },
+        {
+          "metodo": "simpson13",
+          "parametros_numericos": {
+            "n": 1000
+          },
+          "error_relativo_observado": 5e-16,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-14
+          }
+        }
+      ]
+    },
+    {
+      "id": "INT-02",
+      "categoria": "integrales_definidas",
+      "nombre": "Seno en medio periodo",
+      "descripcion": "Integral de sin(x) en [0, pi].",
+      "parametros": {
+        "funcion": "sin(x)",
+        "a": 0,
+        "b": 3.141592653589793
+      },
+      "valor_exacto": "2.00000000000000000000000000000",
+      "valor_exacto_f64": 2.0,
+      "expresion_exacta": "2",
+      "magnitud_comparada": "integral",
+      "verificacion": "Romberg (12 niveles): concuerda con el valor exacto hasta 1.1e-39 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "trapecio",
+          "parametros_numericos": {
+            "n": 1000
+          },
+          "error_relativo_observado": 8.2e-07,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-05
+          }
+        },
+        {
+          "metodo": "simpson13",
+          "parametros_numericos": {
+            "n": 1000
+          },
+          "error_relativo_observado": 5.4e-13,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-11
+          }
+        }
+      ],
+      "nota": "El límite superior es el double más cercano a pi; la diferencia con pi (1.2e-16) afecta al valor exacto en menos de 1e-32."
+    },
+    {
+      "id": "INT-03",
+      "categoria": "integrales_definidas",
+      "nombre": "Exponencial",
+      "descripcion": "Integral de exp(x) en [0, 1].",
+      "parametros": {
+        "funcion": "exp(x)",
+        "a": 0,
+        "b": 1
+      },
+      "valor_exacto": "1.71828182845904523536028747135",
+      "valor_exacto_f64": 1.7182818284590453,
+      "expresion_exacta": "e - 1",
+      "magnitud_comparada": "integral",
+      "verificacion": "Romberg (12 niveles): concuerda con el valor exacto hasta 7.1e-51 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "trapecio",
+          "parametros_numericos": {
+            "n": 1000
+          },
+          "error_relativo_observado": 8.3e-08,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-06
+          }
+        },
+        {
+          "metodo": "simpson13",
+          "parametros_numericos": {
+            "n": 1000
+          },
+          "error_relativo_observado": 6.1e-15,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-13
+          }
+        }
+      ]
+    },
+    {
+      "id": "INT-04",
+      "categoria": "integrales_definidas",
+      "nombre": "Logaritmo como área",
+      "descripcion": "Integral de 1/x en [1, e].",
+      "parametros": {
+        "funcion": "1/x",
+        "a": 1,
+        "b": 2.718281828459045
+      },
+      "valor_exacto": "1.00000000000000000000000000000",
+      "valor_exacto_f64": 1.0,
+      "expresion_exacta": "1",
+      "magnitud_comparada": "integral",
+      "verificacion": "Romberg (12 niveles): concuerda con el valor exacto hasta 3.5e-29 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "trapecio",
+          "parametros_numericos": {
+            "n": 1000
+          },
+          "error_relativo_observado": 2.1e-07,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-05
+          }
+        },
+        {
+          "metodo": "simpson13",
+          "parametros_numericos": {
+            "n": 1000
+          },
+          "error_relativo_observado": 2.9e-13,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-11
+          }
+        }
+      ],
+      "nota": "El límite superior es el double más cercano a e; el efecto sobre el valor exacto es menor que 2e-17."
+    },
+    {
+      "id": "INT-05",
+      "categoria": "integrales_definidas",
+      "nombre": "Fórmula para calcular pi",
+      "descripcion": "Integral de 4/(1 + x^2) en [0, 1].",
+      "parametros": {
+        "funcion": "4/(1 + x^2)",
+        "a": 0,
+        "b": 1
+      },
+      "valor_exacto": "3.14159265358979323846264338328",
+      "valor_exacto_f64": 3.141592653589793,
+      "expresion_exacta": "pi",
+      "magnitud_comparada": "integral",
+      "verificacion": "Romberg (12 niveles): concuerda con el valor exacto hasta 1.7e-33 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "trapecio",
+          "parametros_numericos": {
+            "n": 1000
+          },
+          "error_relativo_observado": 5.3e-08,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-06
+          }
+        },
+        {
+          "metodo": "simpson13",
+          "parametros_numericos": {
+            "n": 1000
+          },
+          "error_relativo_observado": 5.7e-16,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-14
+          }
+        }
+      ]
+    },
+    {
+      "id": "INT-06",
+      "categoria": "integrales_definidas",
+      "nombre": "Raíz cuadrada (derivada singular en 0)",
+      "descripcion": "Integral de sqrt(x) en [0, 1]. La derivada del integrando no está acotada en x = 0, por lo que las reglas compuestas convergen más despacio.",
+      "parametros": {
+        "funcion": "sqrt(x)",
+        "a": 0,
+        "b": 1
+      },
+      "valor_exacto": "0.666666666666666666666666666667",
+      "valor_exacto_f64": 0.6666666666666666,
+      "expresion_exacta": "2/3",
+      "magnitud_comparada": "integral",
+      "verificacion": "Romberg (12 niveles) tras la sustitución x = u^2: concuerda con el valor exacto hasta 0.0e+00 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "trapecio",
+          "parametros_numericos": {
+            "n": 1000
+          },
+          "error_relativo_observado": 9.8e-06,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 0.0001
+          }
+        },
+        {
+          "metodo": "simpson13",
+          "parametros_numericos": {
+            "n": 1000
+          },
+          "error_relativo_observado": 3.9e-06,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 0.0001
+          }
+        }
+      ]
+    },
+    {
+      "id": "INT-07",
+      "categoria": "integrales_definidas",
+      "nombre": "Producto polinomio-exponencial",
+      "descripcion": "Integral de x*exp(x) en [0, 1] (integración por partes).",
+      "parametros": {
+        "funcion": "x*exp(x)",
+        "a": 0,
+        "b": 1
+      },
+      "valor_exacto": "1.00000000000000000000000000000",
+      "valor_exacto_f64": 1.0,
+      "expresion_exacta": "1",
+      "magnitud_comparada": "integral",
+      "verificacion": "Romberg (12 niveles): concuerda con el valor exacto hasta 1.6e-49 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "trapecio",
+          "parametros_numericos": {
+            "n": 1000
+          },
+          "error_relativo_observado": 3.7e-07,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-05
+          }
+        },
+        {
+          "metodo": "simpson13",
+          "parametros_numericos": {
+            "n": 1000
+          },
+          "error_relativo_observado": 4.3e-14,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-12
+          }
+        }
+      ]
+    },
+    {
+      "id": "INT-08",
+      "categoria": "integrales_definidas",
+      "nombre": "Logaritmo",
+      "descripcion": "Integral de log(x) en [1, 2].",
+      "parametros": {
+        "funcion": "log(x)",
+        "a": 1,
+        "b": 2
+      },
+      "valor_exacto": "0.386294361119890618834464242916",
+      "valor_exacto_f64": 0.38629436111989063,
+      "expresion_exacta": "2*log(2) - 1",
+      "magnitud_comparada": "integral",
+      "verificacion": "Romberg (12 niveles): concuerda con el valor exacto hasta 1.7e-34 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "trapecio",
+          "parametros_numericos": {
+            "n": 1000
+          },
+          "error_relativo_observado": 1.1e-07,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-05
+          }
+        },
+        {
+          "metodo": "simpson13",
+          "parametros_numericos": {
+            "n": 1000
+          },
+          "error_relativo_observado": 2.6e-14,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-12
+          }
+        }
+      ]
+    },
+    {
+      "id": "EDO-01",
+      "categoria": "edo_solucion_cerrada",
+      "nombre": "Crecimiento exponencial",
+      "descripcion": "y' = y, y(0) = 1. Solución: y = exp(x).",
+      "parametros": {
+        "funcion": "y",
+        "x0": 0,
+        "y0": 1,
+        "xFinal": 1
+      },
+      "valor_exacto": "2.71828182845904523536028747135",
+      "valor_exacto_f64": 2.718281828459045,
+      "expresion_exacta": "e",
+      "magnitud_comparada": "y(xFinal)",
+      "verificacion": "RK4 en aritmética de 60 dígitos con extrapolación de Richardson: concuerda con el valor exacto hasta 6.1e-17 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "euler",
+          "parametros_numericos": {
+            "h": 0.001
+          },
+          "error_relativo_observado": 0.0005,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 0.01
+          }
+        },
+        {
+          "metodo": "rungeKutta4",
+          "parametros_numericos": {
+            "h": 0.01
+          },
+          "error_relativo_observado": 8.3e-11,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-09
+          }
+        }
+      ]
+    },
+    {
+      "id": "EDO-02",
+      "categoria": "edo_solucion_cerrada",
+      "nombre": "Decaimiento exponencial",
+      "descripcion": "y' = -2y, y(0) = 1. Solución: y = exp(-2x).",
+      "parametros": {
+        "funcion": "-2*y",
+        "x0": 0,
+        "y0": 1,
+        "xFinal": 1
+      },
+      "valor_exacto": "0.135335283236612691893999494972",
+      "valor_exacto_f64": 0.1353352832366127,
+      "expresion_exacta": "exp(-2)",
+      "magnitud_comparada": "y(xFinal)",
+      "verificacion": "RK4 en aritmética de 60 dígitos con extrapolación de Richardson: concuerda con el valor exacto hasta 2.0e-16 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "euler",
+          "parametros_numericos": {
+            "h": 0.001
+          },
+          "error_relativo_observado": 0.002,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 0.1
+          }
+        },
+        {
+          "metodo": "rungeKutta4",
+          "parametros_numericos": {
+            "h": 0.01
+          },
+          "error_relativo_observado": 2.7e-09,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-07
+          }
+        }
+      ]
+    },
+    {
+      "id": "EDO-03",
+      "categoria": "edo_solucion_cerrada",
+      "nombre": "Lineal no homogénea",
+      "descripcion": "y' = x + y, y(0) = 1. Solución: y = 2*exp(x) - x - 1.",
+      "parametros": {
+        "funcion": "x + y",
+        "x0": 0,
+        "y0": 1,
+        "xFinal": 1
+      },
+      "valor_exacto": "3.43656365691809047072057494271",
+      "valor_exacto_f64": 3.4365636569180906,
+      "expresion_exacta": "2*e - 2",
+      "magnitud_comparada": "y(xFinal)",
+      "verificacion": "RK4 en aritmética de 60 dígitos con extrapolación de Richardson: concuerda con el valor exacto hasta 1.2e-16 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "euler",
+          "parametros_numericos": {
+            "h": 0.001
+          },
+          "error_relativo_observado": 0.00079,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 0.01
+          }
+        },
+        {
+          "metodo": "rungeKutta4",
+          "parametros_numericos": {
+            "h": 0.01
+          },
+          "error_relativo_observado": 1.3e-10,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-08
+          }
+        }
+      ]
+    },
+    {
+      "id": "EDO-04",
+      "categoria": "edo_solucion_cerrada",
+      "nombre": "Variables separables",
+      "descripcion": "y' = 2xy, y(0) = 1. Solución: y = exp(x^2).",
+      "parametros": {
+        "funcion": "2*x*y",
+        "x0": 0,
+        "y0": 1,
+        "xFinal": 1
+      },
+      "valor_exacto": "2.71828182845904523536028747135",
+      "valor_exacto_f64": 2.718281828459045,
+      "expresion_exacta": "e",
+      "magnitud_comparada": "y(xFinal)",
+      "verificacion": "RK4 en aritmética de 60 dígitos con extrapolación de Richardson: concuerda con el valor exacto hasta 7.3e-17 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "euler",
+          "parametros_numericos": {
+            "h": 0.001
+          },
+          "error_relativo_observado": 0.0017,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 0.1
+          }
+        },
+        {
+          "metodo": "rungeKutta4",
+          "parametros_numericos": {
+            "h": 0.01
+          },
+          "error_relativo_observado": 4.4e-10,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-08
+          }
+        }
+      ]
+    },
+    {
+      "id": "EDO-05",
+      "categoria": "edo_solucion_cerrada",
+      "nombre": "Ecuación logística",
+      "descripcion": "y' = y(1 - y), y(0) = 1/2. Solución: y = 1/(1 + exp(-x)).",
+      "parametros": {
+        "funcion": "y*(1 - y)",
+        "x0": 0,
+        "y0": 0.5,
+        "xFinal": 1
+      },
+      "valor_exacto": "0.731058578630004879251159241822",
+      "valor_exacto_f64": 0.7310585786300049,
+      "expresion_exacta": "1/(1 + exp(-1))",
+      "magnitud_comparada": "y(xFinal)",
+      "verificacion": "RK4 en aritmética de 60 dígitos con extrapolación de Richardson: concuerda con el valor exacto hasta 2.7e-22 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "euler",
+          "parametros_numericos": {
+            "h": 0.001
+          },
+          "error_relativo_observado": 3.2e-05,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 0.001
+          }
+        },
+        {
+          "metodo": "rungeKutta4",
+          "parametros_numericos": {
+            "h": 0.01
+          },
+          "error_relativo_observado": 2.5e-12,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-10
+          }
+        }
+      ]
+    },
+    {
+      "id": "EDO-06",
+      "categoria": "edo_solucion_cerrada",
+      "nombre": "Integración directa",
+      "descripcion": "y' = cos(x), y(0) = 0. Solución: y = sin(x).",
+      "parametros": {
+        "funcion": "cos(x)",
+        "x0": 0,
+        "y0": 0,
+        "xFinal": 1
+      },
+      "valor_exacto": "0.841470984807896506652502321630",
+      "valor_exacto_f64": 0.8414709848078965,
+      "expresion_exacta": "sin(1)",
+      "magnitud_comparada": "y(xFinal)",
+      "verificacion": "RK4 en aritmética de 60 dígitos con extrapolación de Richardson: concuerda con el valor exacto hasta 1.1e-22 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "euler",
+          "parametros_numericos": {
+            "h": 0.001
+          },
+          "error_relativo_observado": 0.00027,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 0.01
+          }
+        },
+        {
+          "metodo": "rungeKutta4",
+          "parametros_numericos": {
+            "h": 0.01
+          },
+          "error_relativo_observado": 3.5e-12,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-10
+          }
+        }
+      ]
+    },
+    {
+      "id": "DER-01",
+      "categoria": "derivadas_numericas",
+      "nombre": "Primera derivada del seno",
+      "descripcion": "f(x) = sin(x), f'(x) = cos(x).",
+      "parametros": {
+        "funcion": "sin(x)",
+        "x": 1,
+        "orden": 1
+      },
+      "valor_exacto": "0.540302305868139717400936607443",
+      "valor_exacto_f64": 0.5403023058681398,
+      "expresion_exacta": "cos(1)",
+      "magnitud_comparada": "f'(x)",
+      "verificacion": "diferencia centrada en aritmética de 60 dígitos con h = 1e-12: concuerda con el valor exacto hasta 9.0e-26 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "diferenciaCentrada",
+          "parametros_numericos": {
+            "h": 1e-05
+          },
+          "error_relativo_observado": 2.1e-11,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-09
+          }
+        },
+        {
+          "metodo": "derivadaAdelanteOrden2",
+          "parametros_numericos": {
+            "h": 0.0001
+          },
+          "error_relativo_observado": 3.3e-09,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-07
+          }
+        }
+      ]
+    },
+    {
+      "id": "DER-02",
+      "categoria": "derivadas_numericas",
+      "nombre": "Segunda derivada del seno",
+      "descripcion": "f(x) = sin(x), f''(x) = -sin(x).",
+      "parametros": {
+        "funcion": "sin(x)",
+        "x": 1,
+        "orden": 2
+      },
+      "valor_exacto": "-0.841470984807896506652502321630",
+      "valor_exacto_f64": -0.8414709848078965,
+      "expresion_exacta": "-sin(1)",
+      "magnitud_comparada": "f''(x)",
+      "verificacion": "diferencia centrada en aritmética de 60 dígitos con h = 1e-12: concuerda con el valor exacto hasta 7.0e-26 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "diferenciaCentradaSegundaDerivada",
+          "parametros_numericos": {
+            "h": 0.0001
+          },
+          "error_relativo_observado": 3.6e-09,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-07
+          }
+        }
+      ]
+    },
+    {
+      "id": "DER-03",
+      "categoria": "derivadas_numericas",
+      "nombre": "Primera derivada de la exponencial",
+      "descripcion": "f(x) = exp(x), f'(x) = exp(x).",
+      "parametros": {
+        "funcion": "exp(x)",
+        "x": 1,
+        "orden": 1
+      },
+      "valor_exacto": "2.71828182845904523536028747135",
+      "valor_exacto_f64": 2.718281828459045,
+      "expresion_exacta": "e",
+      "magnitud_comparada": "f'(x)",
+      "verificacion": "diferencia centrada en aritmética de 60 dígitos con h = 1e-12: concuerda con el valor exacto hasta 4.5e-25 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "diferenciaCentrada",
+          "parametros_numericos": {
+            "h": 1e-05
+          },
+          "error_relativo_observado": 2.2e-11,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-09
+          }
+        },
+        {
+          "metodo": "derivadaAdelanteOrden2",
+          "parametros_numericos": {
+            "h": 0.0001
+          },
+          "error_relativo_observado": 3.3e-09,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-07
+          }
+        }
+      ]
+    },
+    {
+      "id": "DER-04",
+      "categoria": "derivadas_numericas",
+      "nombre": "Primera derivada de un polinomio cúbico",
+      "descripcion": "f(x) = x^3, f'(x) = 3x^2.",
+      "parametros": {
+        "funcion": "x^3",
+        "x": 2,
+        "orden": 1
+      },
+      "valor_exacto": "12.0000000000000000000000000000",
+      "valor_exacto_f64": 12.0,
+      "expresion_exacta": "12",
+      "magnitud_comparada": "f'(x)",
+      "verificacion": "diferencia centrada en aritmética de 60 dígitos con h = 1e-12: concuerda con el valor exacto hasta 1.0e-24 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "diferenciaCentrada",
+          "parametros_numericos": {
+            "h": 1e-05
+          },
+          "error_relativo_observado": 1.8e-11,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-09
+          }
+        },
+        {
+          "metodo": "derivadaAdelanteOrden2",
+          "parametros_numericos": {
+            "h": 0.0001
+          },
+          "error_relativo_observado": 1.7e-09,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-07
+          }
+        }
+      ]
+    },
+    {
+      "id": "DER-05",
+      "categoria": "derivadas_numericas",
+      "nombre": "Primera derivada del logaritmo",
+      "descripcion": "f(x) = log(x), f'(x) = 1/x.",
+      "parametros": {
+        "funcion": "log(x)",
+        "x": 2,
+        "orden": 1
+      },
+      "valor_exacto": "0.500000000000000000000000000000",
+      "valor_exacto_f64": 0.5,
+      "expresion_exacta": "1/2",
+      "magnitud_comparada": "f'(x)",
+      "verificacion": "diferencia centrada en aritmética de 60 dígitos con h = 1e-12: concuerda con el valor exacto hasta 4.2e-26 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "diferenciaCentrada",
+          "parametros_numericos": {
+            "h": 1e-05
+          },
+          "error_relativo_observado": 1.8e-11,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-09
+          }
+        },
+        {
+          "metodo": "derivadaAdelanteOrden2",
+          "parametros_numericos": {
+            "h": 0.0001
+          },
+          "error_relativo_observado": 1.7e-09,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-07
+          }
+        }
+      ]
+    },
+    {
+      "id": "DER-06",
+      "categoria": "derivadas_numericas",
+      "nombre": "Primera derivada de la raíz cuadrada",
+      "descripcion": "f(x) = sqrt(x), f'(x) = 1/(2*sqrt(x)).",
+      "parametros": {
+        "funcion": "sqrt(x)",
+        "x": 4,
+        "orden": 1
+      },
+      "valor_exacto": "0.250000000000000000000000000000",
+      "valor_exacto_f64": 0.25,
+      "expresion_exacta": "1/4",
+      "magnitud_comparada": "f'(x)",
+      "verificacion": "diferencia centrada en aritmética de 60 dígitos con h = 1e-12: concuerda con el valor exacto hasta 2.0e-27 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "diferenciaCentrada",
+          "parametros_numericos": {
+            "h": 1e-05
+          },
+          "error_relativo_observado": 6.6e-12,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-10
+          }
+        },
+        {
+          "metodo": "derivadaAdelanteOrden2",
+          "parametros_numericos": {
+            "h": 0.0001
+          },
+          "error_relativo_observado": 1.5e-10,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-08
+          }
+        }
+      ]
+    },
+    {
+      "id": "DER-07",
+      "categoria": "derivadas_numericas",
+      "nombre": "Segunda derivada de la raíz cuadrada",
+      "descripcion": "f(x) = sqrt(x), f''(x) = -1/(4*x^(3/2)).",
+      "parametros": {
+        "funcion": "sqrt(x)",
+        "x": 4,
+        "orden": 2
+      },
+      "valor_exacto": "-0.0312500000000000000000000000000",
+      "valor_exacto_f64": -0.03125,
+      "expresion_exacta": "-1/32",
+      "magnitud_comparada": "f''(x)",
+      "verificacion": "diferencia centrada en aritmética de 60 dígitos con h = 1e-12: concuerda con el valor exacto hasta 6.1e-28 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "diferenciaCentradaSegundaDerivada",
+          "parametros_numericos": {
+            "h": 0.0001
+          },
+          "error_relativo_observado": 8.3e-08,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-06
+          }
+        }
+      ]
+    },
+    {
+      "id": "DER-08",
+      "categoria": "derivadas_numericas",
+      "nombre": "Primera derivada de la inversa",
+      "descripcion": "f(x) = 1/x, f'(x) = -1/x^2.",
+      "parametros": {
+        "funcion": "1/x",
+        "x": 2,
+        "orden": 1
+      },
+      "valor_exacto": "-0.250000000000000000000000000000",
+      "valor_exacto_f64": -0.25,
+      "expresion_exacta": "-1/4",
+      "magnitud_comparada": "f'(x)",
+      "verificacion": "diferencia centrada en aritmética de 60 dígitos con h = 1e-12: concuerda con el valor exacto hasta 6.2e-26 (límite del método de verificación)",
+      "metodos_sugeridos": [
+        {
+          "metodo": "diferenciaCentrada",
+          "parametros_numericos": {
+            "h": 1e-05
+          },
+          "error_relativo_observado": 4e-11,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-09
+          }
+        },
+        {
+          "metodo": "derivadaAdelanteOrden2",
+          "parametros_numericos": {
+            "h": 0.0001
+          },
+          "error_relativo_observado": 5e-09,
+          "tolerancia_recomendada": {
+            "tipo": "relativa",
+            "valor": 1e-07
+          }
+        }
+      ]
+    }
+  ]
+}
