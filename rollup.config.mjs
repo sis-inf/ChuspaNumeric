@@ -11,5 +11,11 @@ export default {
       format: 'esm',
       sourcemap: true,
     },
+    {
+      file: 'dist/chuspanumeric.umd.js',
+      format: 'umd',
+      name: 'ChuspaNumeric',
+      sourcemap: true,
+    },
   ],
 };
