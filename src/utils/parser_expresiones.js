@@ -69,7 +69,8 @@ function compilarExpresionSegura(expresionString) {
   } catch (e) {
     const detalleError = e instanceof Error ? e.message : String(e);
     throw new Error(
-      `parsearExpresion: expresión inválida "${expr}". ${detalleError}`
+      `parsearExpresion: expresión inválida "${expr}". ${detalleError}`,
+      { cause: e }
     );
   }
 }

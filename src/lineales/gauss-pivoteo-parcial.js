@@ -41,9 +41,15 @@ const UMBRAL_PIVOTE_NULO = 1e-12;
  *   cuadrada de números finitos o si b no es un vector finito de la dimensión de A
  * @throws {ErrorDominio} Si el sistema no puede resolverse por pivote nulo
  */
+function describirTipo(valor) {
+    if (valor === null) return 'null';
+    if (Array.isArray(valor)) return 'array';
+    return typeof valor;
+}
+
 export function gaussPivoteoParcial(params) {
     if (params === null || typeof params !== 'object' || Array.isArray(params)) {
-        const recibido = params === null ? 'null' : Array.isArray(params) ? 'array' : typeof params;
+        const recibido = describirTipo(params);
         throw new ErrorParametros(
             `ChuspaNumeric.gaussPivoteoParcial: 'params' debe ser un objeto con { A, b }. Se recibió: ${recibido}.`
         );
