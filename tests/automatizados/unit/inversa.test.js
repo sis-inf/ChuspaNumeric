@@ -1,5 +1,5 @@
 import { calcularInversa } from '../../../src/lineales/inversa.js';
-import { ErrorDominio, ErrorParametros } from '../../../src/core/errores.js';
+import { ErrorDominio, ErrorDivergencia, ErrorParametros } from '../../../src/core/errores.js';
 
 describe('calcularInversa', () => {
 
@@ -84,6 +84,48 @@ describe('calcularInversa', () => {
 
     expect(res.convergio).toBe(true);
     expect(res.iteraciones).toHaveLength(A.length);
+  });
+
+    test('calcula con precisión la inversa de una matriz 3x3', () => {
+    const A = [
+      [1, 2, 3],
+      [0, 1, 4],
+      [5, 6, 0],
+    ];
+    const inversaEsperada = [
+      [-24, 18, 5],
+      [20, -15, -4],
+      [-5, 4, 1],
+    ];
+
+    const inversa = calcularInversa(A).resultado;
+
+    inversa.forEach((fila, i) => {
+      fila.forEach((valor, j) => {
+        expect(valor).toBeCloseTo(inversaEsperada[i][j], 10);
+      });
+    });
+  });
+
+  test('mantiene precisión con pivotes pequeños pero no nulos', () => {
+    const A = [
+      [1, 0],
+      [0, 1e-10],
+    ];
+
+    const inversa = calcularInversa(A).resultado;
+
+    expect(inversa[0][0]).toBeCloseTo(1, 10);
+    expect(inversa[1][1]).toBeCloseTo(1e10, 5);
+  });
+
+  test('detecta divergencia si la inversa produce valores no finitos', () => {
+    const A = [
+      [1e-309, 0],
+      [0, 1e-309],
+    ];
+
+    expect(() => calcularInversa(A)).toThrow(ErrorDivergencia);
   });
 
 });
