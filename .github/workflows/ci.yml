@@ -24,6 +24,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
+          cache: npm
 
       - name: Verify package-lock.json is in sync
         run: |
@@ -34,7 +35,7 @@ jobs:
           )
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Run ESLint
         run: npm run lint
@@ -42,12 +43,21 @@ jobs:
       - name: Check code formatting
         run: npm run format:check
 
+      - name: Typecheck
+        run: npm run typecheck
+
       - name: Check circular dependencies
         run: npm run check:circular
 
       - name: Run tests
         run: npm test
-            
+
+      - name: Build
+        run: npm run build
+
+      - name: CLI smoke test
+        run: node src/cli/trazo-cli.js --help
+
       - name: Verificar regresión numérica
         uses: ./.github/actions/verificar-regresion-numerica
 
