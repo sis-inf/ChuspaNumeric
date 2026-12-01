@@ -1,0 +1,91 @@
+
+{
+  "ui": {
+    "title": "ChuspaNumeric Playground",
+    "heading": "Try numerical methods in your browser",
+    "description": "Run representative ChuspaNumeric methods directly in your browser, without installing dependencies or starting a server.",
+    "bundleInfo": "This playground loads the local bundle",
+    "checkingBundle": "Checking UMD bundle...",
+    "bundleLoaded": "UMD bundle loaded successfully from ../dist/chuspanumeric.umd.js.",
+    "bundleNotFound": "UMD bundle not detected. Make sure dist/chuspanumeric.umd.js exists.",
+    "method": "Method",
+    "result": "Result",
+    "iterationsTable": "Iterations Table",
+    "execute": "Run",
+    "loadExample": "Load Example",
+    "executeMethod": "Run a method to see the result.",
+    "exampleLoaded": "Example loaded. Press Run.",
+    "noIterations": "The result does not include an iterations table.",
+    "maxIterations": "Max. iterations",
+    "tolerance": "Tolerance",
+    "subintervals": "Subintervals",
+    "coefficients": "Coefficients",
+    "matrix": "Matrix A",
+    "vector": "Vector b",
+    "step": "Step h",
+    "steps": "Steps",
+    "comparison": {
+      "title": "Side-by-side Comparison",
+      "description": "Select two compatible root-finding methods, use the same input parameters, and compare their convergence speed using iteration tables and an overlaid error graph.",
+      "methodA": "Method A",
+      "methodB": "Method B",
+      "compare": "Compare Methods",
+      "executed": "Comparison completed",
+      "error": "Error",
+      "iteration": "Iteration",
+      "maxError": "Max. error",
+      "noErrorData": "No error data found to plot.",
+      "tableA": "Method A Iterations",
+      "tableB": "Method B Iterations"
+    }
+  },
+  "metodos": {
+    "biseccion": {
+      "label": "Bisection",
+      "category": "Nonlinear Equations",
+      "description": "An interval method for finding a root of f(x)."
+    },
+    "newton": {
+      "label": "Newton-Raphson",
+      "category": "Nonlinear Equations",
+      "description": "An open method that uses f(x), its derivative, and an initial value."
+    },
+    "secante": {
+      "label": "Secant",
+      "category": "Nonlinear Equations",
+      "description": "An open method that approximates a root using two initial values."
+    },
+    "gauss": {
+      "label": "Gaussian Elimination",
+      "category": "Linear Systems",
+      "description": "Solves a linear system Ax = b."
+    },
+    "horner": {
+      "label": "Horner's Method",
+      "category": "Polynomials",
+      "description": "Evaluates a polynomial at a point using Horner's scheme."
+    },
+    "trapecio": {
+      "label": "Trapezoidal Rule",
+      "category": "Numerical Integration",
+      "description": "Approximates a definite integral using the trapezoidal rule."
+    },
+    "eulerMejorado": {
+      "label": "Improved Euler Method",
+      "category": "Differential Equations",
+      "description": "Approximates the solution of a first-order ODE y' = f(x, y)."
+    },
+    "falsaPosicion": {
+      "label": "False Position"
+    }
+  },
+  "errores": {
+    "methodNotFound": "The exported method was not found for",
+    "searchedNames": "Searched names",
+    "executionFailed": "The selected method could not be executed.",
+    "invalidMethods": "Select two valid methods.",
+    "sameMethods": "Select two different methods to compare.",
+    "methodNotExported": "The exported method was not found:",
+    "comparisonFailed": "The comparison could not be completed."
+  }
+}
