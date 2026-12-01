@@ -8,11 +8,12 @@
   "sideEffects": false,
   "files": [
     "dist",
+    "src",
     "README.md",
     "LICENSE"
   ],
   "bin": {
-    "chuspanumeric": "./src/cli/chuspanumeric-cli.js"
+    "chuspanumeric": "./src/cli/trazo-cli.js"
   },
   "exports": {
     ".": {
