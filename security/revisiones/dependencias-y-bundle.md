@@ -11,7 +11,7 @@ La revisión responde a cuatro preguntas:
 - ¿Qué reporta `npm audit` y a qué parte del árbol afecta?
 - ¿El bundle distribuido incluye código de desarrollo?
 
-**Actualización:** esta versión reemplaza la revisión inicial del 30 de noviembre de 2026. Se volvieron a medir todas las cifras contra `dev` (commit `1b90824`), después de ejecutar `npm ci`, porque `dev` cambió desde la primera versión (el UMD ya lo genera `npm run build`, `files` incluye `src` y `bin` apunta a un archivo existente).
+**Versión analizada:** todas las cifras de este informe se midieron sobre el commit `d4d51d9` de `dev` (`d4d51d95c6a5881e36d053ec92fc70710c881270`, del 2026-12-01, merge del PR #1953), después de ejecutar `npm ci`. Este informe reemplaza a las versiones anteriores, que se habían medido sobre commits anteriores de `dev`.
 
 ## 2. Alcance
 
@@ -32,7 +32,7 @@ La revisión se hizo con comandos de solo lectura. No se modificó ningún archi
 | Fecha | 1 de diciembre de 2026 |
 | Node.js | v24.19.0 |
 | npm | 11.17.0 |
-| Base | `upstream/dev`, commit `1b90824` |
+| Base analizada | `upstream/dev`, commit `d4d51d9` (`d4d51d95c6a5881e36d053ec92fc70710c881270`) |
 | `lockfileVersion` | 3 |
 | Instalación | `npm ci` (el árbol instalado coincide con `package-lock.json`) |
 
@@ -43,15 +43,17 @@ La revisión se hizo con comandos de solo lectura. No se modificó ningún archi
 | Tipo | Paquetes |
 |---|---:|
 | Runtime | 10 |
-| Desarrollo | 529 |
-| **Total en el lock** | **539** |
+| Desarrollo | 531 |
+| **Total en el lock** | **541** |
 
 ### 4.2. Dependencias directas
 
 | Paquete | Rango en `package.json` | Versión en el lock | Tipo | Licencia |
 |---|---|---|---|---|
 | `mathjs` | `^15.2.0` | 15.2.0 | runtime | Apache-2.0 |
+| `@eslint/js` | `^10.0.1` | 10.0.1 | desarrollo | MIT |
 | `eslint` | `^10.15.0` | 10.15.0 | desarrollo | MIT |
+| `globals` | `^17.14.0` | 17.14.0 | desarrollo | MIT |
 | `husky` | `^9.1.7` | 9.1.7 | desarrollo | MIT |
 | `jest` | `^30.5.2` | 30.5.2 | desarrollo | MIT |
 | `lint-staged` | `^17.6.1` | 17.6.1 | desarrollo | MIT |
@@ -93,7 +95,7 @@ Apache-2.0 exige conservar su aviso de licencia y su archivo `NOTICE` si se redi
 
 | Licencia | Paquetes |
 |---|---:|
-| MIT | 431 |
+| MIT | 433 |
 | ISC | 36 |
 | Apache-2.0 | 20 |
 | BlueOak-1.0.0 | 13 |
@@ -104,8 +106,14 @@ Apache-2.0 exige conservar su aviso de licencia y su archivo `NOTICE` si se redi
 | 0BSD | 1 |
 | (BSD-2-Clause OR MIT OR Apache-2.0) | 1 |
 | (MIT OR CC0-1.0) | 1 |
+| **Total** | **531** |
 
-**Hallazgo:** no hay licencias copyleft fuertes. `MPL-2.0` (copyleft débil, a nivel de archivo) y `CC-BY-4.0` (atribución) aparecen una vez cada una, y ambas corresponden a dependencias de desarrollo que no se distribuyen. El comando de la sección 10 permite identificar qué paquetes son.
+**Hallazgo:** no hay licencias copyleft fuertes. Las dos licencias menos comunes corresponden a un solo paquete cada una, y ambos son dependencias de desarrollo que no se distribuyen:
+
+| Licencia | Paquete | Versión |
+|---|---|---|
+| MPL-2.0 (copyleft débil, a nivel de archivo) | `postcss-values-parser` (cadena de `madge`) | 6.0.2 |
+| CC-BY-4.0 (atribución) | `caniuse-lite` | 1.0.30001814 |
 
 ## 6. Revisión de `npm audit`
 
@@ -117,20 +125,20 @@ Apache-2.0 exige conservar su aviso de licencia y su archivo `NOTICE` si se redi
 
 `npm audit` reporta **23 vulnerabilidades**: 19 moderadas, 3 altas y 1 crítica. Todas están en dependencias de desarrollo.
 
-La revisión inicial reportaba 22 (19 moderadas y 3 altas). Los totales del lock no cambiaron (539 paquetes), así que la diferencia corresponde a un advisory adicional: `cross-spawn` (crítica). Además, `glob` ahora tiene un segundo advisory y su rango afectado llega hasta la versión 14.0.5.
+La revisión inicial (30 de noviembre de 2026) reportaba 22: 19 moderadas y 3 altas. La diferencia corresponde a un advisory adicional, `cross-spawn` (crítica). Además, `glob` y `minimatch` tienen ahora un segundo advisory cada uno.
 
 | Paquetes | Severidad | Advisory | Origen | Corrección según `npm audit` |
 |---|---|---|---|---|
-| `cross-spawn` (7.0.0 – 7.0.6) | Crítica | GHSA-ghv9-86vm-4v8m | Transitiva de desarrollo (no es dependencia directa) | `npm audit fix` |
+| `cross-spawn` (7.0.0 – 7.0.6; instalada la 7.0.6) | Crítica | GHSA-ghv9-86vm-4v8m | `eslint` y `jest` (por `foreground-child` y `execa`) | `npm audit fix` |
 | `nanoid` (<= 3.3.17) | Alta | GHSA-28wg-ghj8-5hjv, GHSA-2v37-7h3g-55p8 | `madge` → `dependency-tree` → `precinct` → `postcss` | `npm audit fix` |
 | `postcss` (<= 8.5.22) | Alta | GHSA-fxqj-rqcc-2cmp, GHSA-r28c-9q8g-f849 | `madge` → `dependency-tree` → `precinct` | `npm audit fix` |
 | `source-map-js` (1.0.0 – 1.2.1) | Alta | GHSA-68fv-2mgg-jv7q | `madge` → `dependency-tree` → `precinct` | `npm audit fix` |
 | `glob` (9.0.0 – 14.0.5) | Moderada | GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c | Cadena de `jest` (`test-exclude`) | `--force` (propone `jest@30.4.2`) |
-| `minimatch` (7.0.0 – 11.0.0) | Moderada | GHSA-g3hv-75wg-m249 | Cadena de `jest` y `@typescript-eslint/typescript-estree` | `--force` (propone `jest@30.4.2`) |
-| `@typescript-eslint/typescript-estree` (6.16.0 – 8.72.2) | Moderada | Hereda el de `minimatch` | Dependencia de `minimatch` | `npm audit fix` |
+| `minimatch` (7.0.0 – 11.0.7) | Moderada | GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4 | Cadena de `jest` y `@typescript-eslint/typescript-estree` | `--force` (propone `jest@30.4.2`) |
+| `@typescript-eslint/typescript-estree` (6.16.0 – 8.72.2) | Moderada | Hereda los de `minimatch` | Dependencia de `minimatch` | `npm audit fix` |
 | Cadena `jest`: `jest`, `@jest/core`, `@jest/expect`, `@jest/globals`, `@jest/reporters`, `@jest/transform`, `babel-jest`, `babel-plugin-istanbul`, `jest-circus`, `jest-cli`, `jest-config`, `jest-resolve-dependencies`, `jest-runner`, `jest-runtime`, `jest-snapshot`, `test-exclude` (16 paquetes) | Moderada | Sin advisory propio: heredan los de `glob` y `minimatch` | `jest` es dependencia directa | `--force` (propone `jest@30.4.2`) |
 
-**Hallazgo:** ninguna vulnerabilidad afecta al código distribuido ni a quien instala la librería. Las tres altas provienen de `madge`, herramienta usada solo para detectar dependencias circulares. Las moderadas provienen de `jest`.
+**Hallazgo:** ninguna vulnerabilidad afecta al código distribuido ni a quien instala la librería. Las tres altas provienen de `madge`, herramienta usada solo para detectar dependencias circulares. La crítica proviene de `eslint` y `jest`, y las moderadas de `jest`.
 
 `npm audit fix` resuelve la crítica y las tres altas sin cambios incompatibles. Para la cadena de `jest`, `glob` y `minimatch` solo ofrece `npm audit fix --force`, que instalaría `jest@30.4.2`, una versión anterior a la fijada en el lock (30.5.2) y marcada por npm como cambio mayor, por lo que no conviene aplicarlo sin revisión.
 
@@ -146,22 +154,22 @@ La revisión inicial reportaba 22 (19 moderadas y 3 altas). Los totales del lock
 
 | Archivo | Bytes |
 |---|---:|
-| `dist/chuspanumeric.cjs` | 295 891 |
-| `dist/chuspanumeric.cjs.map` | 571 266 |
-| `dist/chuspanumeric.esm.js` | 293 411 |
-| `dist/chuspanumeric.esm.js.map` | 571 167 |
-| `dist/chuspanumeric.umd.js` | 312 537 |
-| `dist/chuspanumeric.umd.js.map` | 571 275 |
+| `dist/chuspanumeric.cjs` | 295 983 |
+| `dist/chuspanumeric.cjs.map` | 571 469 |
+| `dist/chuspanumeric.esm.js` | 293 503 |
+| `dist/chuspanumeric.esm.js.map` | 571 370 |
+| `dist/chuspanumeric.umd.js` | 312 639 |
+| `dist/chuspanumeric.umd.js.map` | 571 478 |
 
-`npm pack --dry-run` lista **99 archivos**. El paquete pesa 579 009 bytes comprimido (579.0 kB) y 3 057 245 bytes descomprimido (3.1 MB).
+`npm pack --dry-run` lista **99 archivos**. El paquete pesa 579 298 bytes comprimido (579.3 kB) y 3 058 308 bytes descomprimido (3.1 MB).
 
 | Contenido | Archivos | Tamaño descomprimido |
 |---|---:|---|
-| Raíz (`LICENSE`, `README.md`, `package.json`) | 3 | 9 040 B |
-| `dist/` (3 bundles y 3 source maps) | 6 | 2 615 547 B (aprox. 86 %) |
-| `src/` | 90 | aprox. 432 658 B (aprox. 14 %) |
+| Raíz (`LICENSE`, `README.md`, `package.json`) | 3 | 9 096 B |
+| `dist/` (3 bundles y 3 source maps) | 6 | 2 616 442 B (aprox. 86 %) |
+| `src/` | 90 | aprox. 432 770 B (aprox. 14 %) |
 
-Los tres source maps suman 1 713 708 bytes, aproximadamente el 56 % del tamaño descomprimido del paquete.
+Los tres source maps suman 1 714 317 bytes, aproximadamente el 56 % del tamaño descomprimido del paquete.
 
 Los 90 archivos de `src/` se reparten así: `utils` (19), `integracion` (11), `lineales` (11), `no-lineales` (9), `interpolacion` (8), `matricial` (6), `cli` (5), `edo` (5), `diferencias` (4), `analisis` (3), `core` (3), `io` (3), `polinomios` (1), más `src/index.js` y `src/README.md`.
 
@@ -183,14 +191,17 @@ Los 90 archivos de `src/` se reparten así: `utils` (19), `integracion` (11), `l
 - `engines.node` declara `>=16`, pero `mathjs` 15.2.0 declara `>=18`.
 - En CI, `ci.yml` instala con `npm install` (tras verificar que el lock esté sincronizado), mientras que `deploy.yml`, `pages.yml` y `release.yml` usan `npm ci`. Ningún flujo ejecuta `npm audit`.
 
-## 8. Estado frente a la revisión anterior
+## 8. Cambios frente a la revisión inicial
 
-| Punto de la versión anterior | Estado actual |
+La revisión inicial (30 de noviembre de 2026) se hizo sobre un commit anterior de `dev`. Estado de sus puntos:
+
+| Punto de la revisión inicial | Estado actual |
 |---|---|
 | `bin` apuntaba a `src/cli/chuspanumeric-cli.js`, que no existía | Resuelto: apunta a `src/cli/trazo-cli.js`, que existe |
 | El UMD no lo generaba `npm run build` | Resuelto: está en `rollup.config.mjs` |
 | `files` no incluía `src` (paquete de 9 archivos) | Cambió: ahora incluye `src` y el paquete tiene 99 archivos |
 | `mathjs` no llega al bundle | Se mantiene, pero ahora la CLI publicada lo necesita |
+| 539 paquetes en el lock (10 de runtime y 529 de desarrollo) | Ahora son 541 (10 y 531): se suman `@eslint/js` y `globals` |
 | 22 vulnerabilidades, todas de desarrollo | Ahora son 23 (se suma 1 crítica), todas de desarrollo |
 | `engines.node` desalineado con `mathjs` | Pendiente |
 | Bundles sin minificar y source maps publicados | Pendiente (ahora son tres source maps) |
@@ -201,7 +212,7 @@ Los 90 archivos de `src/` se reparten así: `utils` (19), `integracion` (11), `l
 1. **Alta: ejecutar `npm audit fix`** para resolver la vulnerabilidad crítica (`cross-spawn`) y las tres altas (`nanoid`, `postcss`, `source-map-js`) sin cambios incompatibles. Evitar `--force` sin revisar el cambio de versión de `jest`.
 2. **Media: acotar `files`.** Publicar los 90 archivos de `src/` (aprox. 433 kB) solo es útil para la CLI, porque `exports` no los expone. Evaluar publicar únicamente `src/cli` y los módulos que `trazo-cli.js` importa, o documentar por qué se publica todo `src/`.
 3. **Media: revisar los source maps.** Los tres suman 1.7 MB, el 56 % del paquete descomprimido. Valorar no publicarlos o publicarlos solo cuando sean necesarios.
-4. **Media: minificar el bundle UMD**, que es el que se descarga en el navegador (312.5 kB). Implica agregar una dependencia de desarrollo (por ejemplo, un plugin de minificación para Rollup).
+4. **Media: minificar el bundle UMD**, que es el que se descarga en el navegador (312.6 kB). Implica agregar una dependencia de desarrollo (por ejemplo, un plugin de minificación para Rollup).
 5. **Baja: fijar `output.exports: 'named'`** en `rollup.config.mjs` para eliminar la advertencia "Mixing named and default exports" y dejar explícita la forma del bundle.
 6. **Baja: mantener `mathjs` en `dependencies`** mientras la CLI lo importe. Si la CLI se separa del paquete de la librería, reevaluar moverlo a `optionalDependencies` o `peerDependencies`.
 7. **Baja: alinear `engines.node` con `mathjs`** (`>=18`).
@@ -210,9 +221,12 @@ Los 90 archivos de `src/` se reparten así: `utils` (19), `integracion` (11), `l
 
 ## 10. Comandos reproducibles
 
-En Git Bash, ejecutar antes `set +H` para que el carácter `!` no se interprete como historial de comandos.
+En Git Bash, ejecutar antes `set +H` para que el carácter `!` no se interprete como historial de comandos. Para reproducir las cifras de este informe, ejecutar los comandos sobre el commit `d4d51d9` de `dev`.
 
 ```bash
+# Commit de referencia
+git log -1 --format="%H %h %ad %s" --date=short d4d51d9
+
 # Entorno limpio y versiones
 npm ci
 node --version && npm --version
