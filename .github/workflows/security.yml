@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   security-events: write
 
 jobs:
@@ -24,7 +25,7 @@ jobs:
           cache: npm
 
       - name: Validar sincronización del lockfile
-        run: npm ci --dry-run
+        run: npm ci --dry-run --ignore-scripts
 
       - name: Instalar dependencias
         run: npm ci
