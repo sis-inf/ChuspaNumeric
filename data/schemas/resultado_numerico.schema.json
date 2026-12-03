@@ -1,0 +1,95 @@
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Resultado numerico",
+  "description": "Esquema del contrato de resultados numericos de ChuspaNumeric.",
+  "type": "object",
+  "properties": {
+    "resultado": {
+      "description": "Valor obtenido por el metodo numerico.",
+      "type": ["number", "array", "object", "null"]
+    },
+    "iteraciones": {
+      "description": "Coleccion de iteraciones del metodo.",
+      "type": "array"
+    },
+    "convergio": {
+      "type": "boolean"
+    },
+    "mensaje": {
+      "type": "string"
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "metodo": {
+          "type": "string",
+          "default": ""
+        },
+        "parametros": {
+          "type": "object",
+          "default": {}
+        },
+        "tiempo_ms": {
+          "type": "number",
+          "default": 0
+        }
+      },
+      "required": ["metodo", "parametros", "tiempo_ms"],
+      "additionalProperties": false
+    },
+    "warnings": {
+      "description": "Advertencias opcionales.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tiempoMs": {
+      "description": "Tiempo total opcional en milisegundos.",
+      "type": "number"
+    },
+    "toleranciaFinal": {
+      "description": "Tolerancia final opcional.",
+      "type": "number"
+    }
+  },
+  "required": [
+    "resultado",
+    "iteraciones",
+    "convergio",
+    "mensaje",
+    "meta"
+  ],
+  "additionalProperties": false,
+  "examples": [
+    {
+      "resultado": 2.5,
+      "iteraciones": [],
+      "convergio": true,
+      "mensaje": "Metodo convergente.",
+      "meta": {
+        "metodo": "biseccion",
+        "parametros": {
+          "a": 1,
+          "b": 3,
+          "tolerancia": 0.001
+        },
+        "tiempo_ms": 0.25
+      }
+    },
+    {
+      "resultado": [1.5, 2.5, 3.5],
+      "iteraciones": [],
+      "convergio": true,
+      "mensaje": "Resultado vectorial calculado.",
+      "meta": {
+        "metodo": "gauss",
+        "parametros": {
+          "dimension": 3
+        },
+        "tiempo_ms": 0.4
+      }
+    }
+  ]
+}
