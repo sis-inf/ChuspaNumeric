@@ -1,4 +1,5 @@
 
+
 import fs from "node:fs";
 import path from "node:path";
 
@@ -18,6 +19,19 @@ function esValorNoFinito(valor) {
   );
 }
 
+function normalizarNumero(valor) {
+  if (typeof valor === "number") {
+    return Number.isFinite(valor) ? valor : null;
+  }
+
+  if (typeof valor === "string" && valor.trim() !== "") {
+    const numero = Number(valor.trim());
+    return Number.isFinite(numero) ? numero : null;
+  }
+
+  return null;
+}
+
 function validarValores(valor, archivo, ubicacion = "$") {
   if (esValorNoFinito(valor)) {
     error(archivo, ubicacion, `Valor no finito: ${valor}`);
@@ -35,41 +49,54 @@ function validarValores(valor, archivo, ubicacion = "$") {
   }
 }
 
-function validarMatrices(valor, archivo, ubicacion = "$") {
-  if (Array.isArray(valor)) {
-    if (
-      valor.length > 0 &&
-      valor.every((fila) => Array.isArray(fila))
-    ) {
-      const columnas = valor[0].length;
-
-      valor.forEach((fila, indice) => {
-        if (fila.length !== columnas) {
-          error(
-            archivo,
-            `${ubicacion}[${indice}]`,
-            "La fila tiene una longitud diferente a las demás."
-          );
-        }
-      });
-
-      if (valor.length !== columnas) {
-        error(
-          archivo,
-          ubicacion,
-          `La matriz no es cuadrada: ${valor.length} filas y ${columnas} columnas.`
-        );
-      }
-    }
-
-    valor.forEach((elemento, indice) =>
-      validarMatrices(elemento, archivo, `${ubicacion}[${indice}]`)
-    );
-  } else if (valor && typeof valor === "object") {
-    for (const [clave, contenido] of Object.entries(valor)) {
-      validarMatrices(contenido, archivo, `${ubicacion}.${clave}`);
-    }
+function validarMatriz(matriz, archivo, ubicacion) {
+  if (!Array.isArray(matriz) || matriz.length === 0) {
+    error(archivo, ubicacion, "La matriz debe ser un arreglo no vacío.");
+    return;
   }
+
+  if (!matriz.every((fila) => Array.isArray(fila))) {
+    error(archivo, ubicacion, "La matriz debe contener arreglos como filas.");
+    return;
+  }
+
+  const columnas = matriz[0].length;
+
+  matriz.forEach((fila, indice) => {
+    if (fila.length !== columnas) {
+      error(
+        archivo,
+        `${ubicacion}[${indice}]`,
+        "La fila tiene una longitud diferente a las demás."
+      );
+    }
+  });
+
+  if (matriz.length !== columnas) {
+    error(
+      archivo,
+      ubicacion,
+      `La matriz no es cuadrada: ${matriz.length} filas y ${columnas} columnas.`
+    );
+  }
+}
+
+function validarMatrices(datos, archivo) {
+  if (!datos || typeof datos !== "object") return;
+  if (!Array.isArray(datos.matrices)) return;
+
+  datos.matrices.forEach((elemento, indice) => {
+    if (!elemento || typeof elemento !== "object") {
+      error(
+        archivo,
+        `matrices[${indice}]`,
+        "El elemento de la colección de matrices no es válido."
+      );
+      return;
+    }
+
+    validarMatriz(elemento.A, archivo, `matrices[${indice}].A`);
+  });
 }
 
 function validarSeriesInterpolacion(valor, archivo, ubicacion = "$") {
@@ -80,23 +107,20 @@ function validarSeriesInterpolacion(valor, archivo, ubicacion = "$") {
     if (esRutaInterpolacion && valor.length > 0) {
       const coordenadas = valor.map((punto) => {
         if (Array.isArray(punto)) return punto[0];
-
-        if (punto && typeof punto === "object") {
-          return punto.x;
-        }
-
+        if (punto && typeof punto === "object") return punto.x;
         return undefined;
       });
 
       const tieneCoordenadasX = coordenadas.every(
-        (x) => x !== undefined
+        (x) => x !== undefined && x !== null
       );
 
       if (tieneCoordenadasX) {
         const vistos = new Set();
 
         coordenadas.forEach((x, indice) => {
-          const clave = String(x);
+          const numero = normalizarNumero(x);
+          const clave = numero === null ? String(x).trim() : numero;
 
           if (vistos.has(clave)) {
             error(
@@ -135,6 +159,8 @@ function analizarCSV(contenido, archivo) {
   let campo = "";
   let entreComillas = false;
 
+  contenido = contenido.replace(/^\uFEFF/, "");
+
   for (let i = 0; i < contenido.length; i++) {
     const caracter = contenido[i];
 
@@ -155,7 +181,10 @@ function analizarCSV(contenido, archivo) {
       if (caracter === "\r" && contenido[i + 1] === "\n") i++;
 
       fila.push(campo);
-      if (fila.some((valor) => valor.trim() !== "")) filas.push(fila);
+
+      if (fila.some((valor) => valor.trim() !== "")) {
+        filas.push(fila);
+      }
 
       fila = [];
       campo = "";
@@ -170,7 +199,10 @@ function analizarCSV(contenido, archivo) {
   }
 
   fila.push(campo);
-  if (fila.some((valor) => valor.trim() !== "")) filas.push(fila);
+
+  if (fila.some((valor) => valor.trim() !== "")) {
+    filas.push(fila);
+  }
 
   if (filas.length === 0) {
     advertencias.push(`${archivo}: archivo CSV vacío.`);
@@ -199,10 +231,45 @@ function analizarCSV(contenido, archivo) {
     });
   });
 
-  if (/interpol/i.test(archivo)) {
+  if (/matriz|matrix/i.test(path.basename(archivo))) {
+    const primeraFilaEsEncabezado = !filas[0].every(
+      (valor) => normalizarNumero(valor) !== null
+    );
+
+    const datosMatriz = primeraFilaEsEncabezado
+      ? filas.slice(1)
+      : filas;
+
+    if (datosMatriz.length === 0) {
+      error(archivo, "CSV", "No hay datos para validar la matriz.");
+    } else {
+      const columnasMatriz = datosMatriz[0].length;
+
+      datosMatriz.forEach((registro, indice) => {
+        if (registro.length !== columnasMatriz) {
+          error(
+            archivo,
+            `fila ${indice + (primeraFilaEsEncabezado ? 2 : 1)}`,
+            "Dimensiones inconsistentes en la matriz CSV."
+          );
+        }
+      });
+
+      if (datosMatriz.length !== columnasMatriz) {
+        error(
+          archivo,
+          "CSV",
+          `La matriz no es cuadrada: ${datosMatriz.length} filas y ${columnasMatriz} columnas.`
+        );
+      }
+    }
+  }
+
+  if (/interpol/i.test(path.basename(archivo))) {
     const encabezados = filas[0].map((valor) =>
       valor.trim().toLowerCase()
     );
+
     const indiceX = encabezados.indexOf("x");
 
     if (indiceX !== -1) {
@@ -211,7 +278,12 @@ function analizarCSV(contenido, archivo) {
       filas.slice(1).forEach((registro, indice) => {
         const x = registro[indiceX];
 
-        if (vistos.has(x)) {
+        if (x === undefined || x.trim() === "") return;
+
+        const numero = normalizarNumero(x);
+        const clave = numero === null ? x.trim() : numero;
+
+        if (vistos.has(clave)) {
           error(
             archivo,
             `fila ${indice + 2}`,
@@ -219,7 +291,7 @@ function analizarCSV(contenido, archivo) {
           );
         }
 
-        vistos.add(x);
+        vistos.add(clave);
       });
     }
   }
@@ -290,15 +362,12 @@ console.log(`Archivos revisados: ${archivos.length}`);
 
 if (advertencias.length > 0) {
   console.log("\nAdvertencias:");
-
   advertencias.forEach((mensaje) => console.log(`- ${mensaje}`));
 }
 
 if (errores.length > 0) {
   console.error(`\nSe encontraron ${errores.length} errores:`);
-
   errores.forEach((mensaje) => console.error(`- ${mensaje}`));
-
   console.error("\nValidación finalizada con errores.");
   process.exitCode = 1;
 } else {
@@ -306,4 +375,3 @@ if (errores.length > 0) {
   console.log("Validación finalizada correctamente.");
   process.exitCode = 0;
 }
-
