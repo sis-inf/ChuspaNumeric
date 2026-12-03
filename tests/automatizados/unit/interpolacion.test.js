@@ -201,7 +201,7 @@ describe('Convergencia: el error baja al refinar el mallado', () => {
     'interpolación lineal: error en el punto medio = h²/4 con h = %p',
     (h) => {
       // f(x) = x², recta entre (0, 0) y (h, h²), evaluada en h/2
-      const aproximado = linearInterpolation(0, 0, h, h * h, h / 2);
+      const aproximado = linearInterpolation(0, 0, h, h * h, h / 2).resultado;
       const error = Math.abs(aproximado - (h / 2) ** 2);
 
       expect(error).toBeCloseTo((h * h) / 4, 12);
@@ -210,7 +210,7 @@ describe('Convergencia: el error baja al refinar el mallado', () => {
 
   test('interpolación lineal: al dividir h a la mitad el error se divide por 4', () => {
     const errorPaso = (h) =>
-      Math.abs(linearInterpolation(0, 0, h, h * h, h / 2) - (h / 2) ** 2);
+      Math.abs(linearInterpolation(0, 0, h, h * h, h / 2).resultado - (h / 2) ** 2);
 
     expect(errorPaso(0.5) / errorPaso(0.25)).toBeCloseTo(4, 8);
     expect(errorPaso(0.25) / errorPaso(0.125)).toBeCloseTo(4, 8);

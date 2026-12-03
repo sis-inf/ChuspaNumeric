@@ -8,18 +8,19 @@ import {
 
 describe('linearInterpolation', () => {
   test('interpola correctamente entre dos puntos conocidos', () => {
+    // Puntos: (2, 4) y (6, 12)
     const resultado = linearInterpolation(2, 4, 6, 12, 4);
 
-    expect(resultado).toBeCloseTo(8, 10);
+    expect(resultado.resultado).toBeCloseTo(8, 10);
   });
 
   test('devuelve y0 al evaluar en x0', () => {
-    expect(linearInterpolation(2, 4, 6, 12, 2))
+    expect(linearInterpolation(2, 4, 6, 12, 2).resultado)
       .toBeCloseTo(4, 10);
   });
 
   test('devuelve y1 al evaluar en x1', () => {
-    expect(linearInterpolation(2, 4, 6, 12, 6))
+    expect(linearInterpolation(2, 4, 6, 12, 6).resultado)
       .toBeCloseTo(12, 10);
   });
 
@@ -40,6 +41,92 @@ describe('linearInterpolation', () => {
       }
     }
   );
+});
+describe('linearInterpolation - contrato y validaciones', () => {
+  test('retorna el contrato estructurado de ChuspaNumeric', () => {
+    const resultado = linearInterpolation(2, 4, 6, 12, 4);
+
+    expect(resultado).toMatchObject({
+      resultado: 8,
+      iteraciones: expect.any(Array),
+      convergio: true,
+      mensaje: expect.any(String),
+      meta: {
+        metodo: 'linearInterpolation',
+        parametros: {
+          x0: 2,
+          y0: 4,
+          x1: 6,
+          y1: 12,
+          x: 4
+        },
+        tiempo_ms: expect.any(Number)
+      }
+    });
+
+    expect(resultado.meta.tiempo_ms)
+      .toBeGreaterThanOrEqual(0);
+  });
+
+  test('interpola correctamente por tramos', () => {
+    const puntos = [[0, 0], [2, 4], [4, 8]];
+
+    const resultado = linearInterpolation(puntos, 3);
+
+    expect(resultado.resultado).toBeCloseTo(6, 10);
+    expect(resultado.convergio).toBe(true);
+  });
+
+  test('acepta puntos desordenados', () => {
+    const puntos = [[4, 8], [0, 0], [2, 4]];
+
+    const resultado = linearInterpolation(puntos, 3);
+
+    expect(resultado.resultado).toBeCloseTo(6, 10);
+  });
+
+  test('no modifica el arreglo original', () => {
+    const puntos = [[4, 8], [0, 0], [2, 4]];
+
+    linearInterpolation(puntos, 3);
+
+    expect(puntos).toEqual([[4, 8], [0, 0], [2, 4]]);
+  });
+
+  test('rechaza un arreglo vacío', () => {
+    expect(() => linearInterpolation([], 2))
+      .toThrow(ErrorParametros);
+  });
+
+  test('rechaza un arreglo con un solo punto', () => {
+    expect(() => linearInterpolation([[0, 0]], 2))
+      .toThrow(ErrorParametros);
+  });
+
+  test('rechaza puntos con dimensiones incorrectas', () => {
+    expect(() => linearInterpolation([[0, 0], [2]], 1))
+      .toThrow(ErrorParametros);
+  });
+
+  test('rechaza coordenadas no finitas', () => {
+    expect(() => linearInterpolation([[0, 0], [2, Infinity]], 1))
+      .toThrow(ErrorParametros);
+  });
+
+  test('rechaza abscisas repetidas', () => {
+    expect(() => linearInterpolation([[2, 4], [2, 8]], 2))
+      .toThrow(ErrorParametros);
+  });
+
+  test('rechaza valores fuera del rango por tramos', () => {
+    expect(() => linearInterpolation([[0, 0], [2, 4]], 3))
+      .toThrow(ErrorParametros);
+  });
+
+  test('rechaza una cantidad incorrecta de argumentos', () => {
+    expect(() => linearInterpolation(2, 4, 6))
+      .toThrow(ErrorParametros);
+  });
 });
 
 describe('polyEval', () => {
@@ -179,7 +266,7 @@ describe('linearInterpolation - precision y orden de error', () => {
         -h, f(-h),
         h, f(h),
         0
-      );
+      ).resultado;
 
       const errorAbsoluto = Math.abs(resultado - f(0));
 
@@ -196,7 +283,7 @@ describe('linearInterpolation - precision y orden de error', () => {
         -h, f(-h),
         h, f(h),
         0
-      );
+      ).resultado;
 
       return Math.abs(aproximacion - f(0));
     });
@@ -217,7 +304,7 @@ describe('linearInterpolation - precision y orden de error', () => {
         -h, f(-h),
         h, f(h),
         0
-      );
+      ).resultado;
 
       return Math.abs(aproximacion - f(0));
     });
@@ -239,7 +326,7 @@ describe('linearInterpolation - precision y orden de error', () => {
         -h, f(-h),
         h, f(h),
         0
-      );
+      ).resultado;
 
       const errorRelativo =
         Math.abs(aproximacion - esperado) / Math.abs(esperado);
@@ -257,7 +344,7 @@ describe('linearInterpolation - precision y orden de error', () => {
         -h, f(-h),
         h, f(h),
         0
-      );
+      ).resultado;
 
       return Math.abs(aproximacion - f(0));
     };
@@ -313,7 +400,7 @@ describe('linearInterpolation y polyEval - no convergencia y desbordamiento', ()
         -h, f(-h),
         h, f(h),
         0
-      );
+      ).resultado;
 
       return Math.abs(aproximacion - f(0));
     });
