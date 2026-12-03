@@ -83,22 +83,31 @@ jobs:
             }
           }
 
-          assertEqual(det2x2([[1, 2], [3, 4]]), -2, 'det2x2');
-          assertEqual(det3x3([[1, 2, 3], [0, 1, 4], [5, 6, 0]]), 1, 'det3x3');
+          function assertResultado(actual, expected, label) {
+            if (actual.convergio !== true || !Array.isArray(actual.iteraciones) ||
+                typeof actual.mensaje !== 'string' ||
+                typeof actual.meta?.metodo !== 'string') {
+              throw new Error(`${label}: contrato de resultado inválido`);
+            }
+            assertEqual(actual.resultado, expected, label);
+          }
 
-          assertEqual(
+          assertResultado(det2x2([[1, 2], [3, 4]]), -2, 'det2x2');
+          assertResultado(det3x3([[1, 2, 3], [0, 1, 4], [5, 6, 0]]), 1, 'det3x3');
+
+          assertResultado(
             sumaMatrices([[1, 2], [3, 4]], [[5, 6], [7, 8]]),
             [[6, 8], [10, 12]],
             'sumaMatrices'
           );
 
-          assertEqual(
+          assertResultado(
             multiplicarMatrices([[1, 2], [3, 4]], [[2, 0], [1, 2]]),
             [[4, 4], [10, 8]],
             'multiplicarMatrices'
           );
 
-          assertEqual(
+          assertResultado(
             transpuesta([[1, 2, 3], [4, 5, 6]]),
             [[1, 4], [2, 5], [3, 6]],
             'transpuesta'

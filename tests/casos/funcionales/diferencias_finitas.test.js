@@ -17,7 +17,7 @@ import {
 describe('Diferencia centrada de primera derivada', () => {
     test('calcula correctamente la derivada de una función cúbica', () => {
         const f = x => x ** 3;
-        const resultado = diferenciaCentrada(f, 2, 0.01);
+        const resultado = diferenciaCentrada(f, 2, 0.01).resultado;
 
         expect(resultado).toBeCloseTo(12.0001, 8);
     });
@@ -27,11 +27,11 @@ describe('Diferencia centrada de primera derivada', () => {
         const valorReal = Math.cos(1);
 
         const errorGrande = Math.abs(
-            diferenciaCentrada(f, 1, 0.2) - valorReal
+            diferenciaCentrada(f, 1, 0.2).resultado - valorReal
         );
 
         const errorPequeno = Math.abs(
-            diferenciaCentrada(f, 1, 0.1) - valorReal
+            diferenciaCentrada(f, 1, 0.1).resultado - valorReal
         );
 
         expect(errorPequeno).toBeLessThan(errorGrande);
@@ -42,11 +42,11 @@ describe('Diferencia centrada de primera derivada', () => {
         const valorReal = Math.cos(1);
 
         const errorH = Math.abs(
-            diferenciaCentrada(f, 1, 0.2) - valorReal
+            diferenciaCentrada(f, 1, 0.2).resultado - valorReal
         );
 
         const errorH2 = Math.abs(
-            diferenciaCentrada(f, 1, 0.1) - valorReal
+            diferenciaCentrada(f, 1, 0.1).resultado - valorReal
         );
 
         expect(errorH / errorH2).toBeGreaterThan(3.5);
@@ -72,7 +72,7 @@ describe('Diferencia centrada de primera derivada', () => {
 describe('Diferencia centrada de segunda derivada', () => {
     test('calcula correctamente la segunda derivada de una función cúbica', () => {
         const f = x => x ** 3;
-        const resultado = diferenciaCentradaSegundaDerivada(f, 2, 0.1);
+        const resultado = diferenciaCentradaSegundaDerivada(f, 2, 0.1).resultado;
 
         expect(resultado).toBeCloseTo(12, 8);
     });
@@ -82,11 +82,11 @@ describe('Diferencia centrada de segunda derivada', () => {
         const valorReal = Math.exp(1);
 
         const errorGrande = Math.abs(
-            diferenciaCentradaSegundaDerivada(f, 1, 0.2) - valorReal
+            diferenciaCentradaSegundaDerivada(f, 1, 0.2).resultado - valorReal
         );
 
         const errorPequeno = Math.abs(
-            diferenciaCentradaSegundaDerivada(f, 1, 0.1) - valorReal
+            diferenciaCentradaSegundaDerivada(f, 1, 0.1).resultado - valorReal
         );
 
         expect(errorPequeno).toBeLessThan(errorGrande);
@@ -97,11 +97,11 @@ describe('Diferencia centrada de segunda derivada', () => {
         const valorReal = Math.exp(1);
 
         const errorH = Math.abs(
-            diferenciaCentradaSegundaDerivada(f, 1, 0.2) - valorReal
+            diferenciaCentradaSegundaDerivada(f, 1, 0.2).resultado - valorReal
         );
 
         const errorH2 = Math.abs(
-            diferenciaCentradaSegundaDerivada(f, 1, 0.1) - valorReal
+            diferenciaCentradaSegundaDerivada(f, 1, 0.1).resultado - valorReal
         );
 
         expect(errorH / errorH2).toBeGreaterThan(3.5);
