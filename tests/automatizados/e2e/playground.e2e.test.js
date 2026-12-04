@@ -2,7 +2,8 @@
  * Pruebas E2E del Playground de ChuspaNumeric con Playwright.
  *
  * Comando para ejecutar:
- * npx playwright test tests/automatizados/e2e/playground.e2e.test.js
+ * PLAYWRIGHT_PACKAGE_PATH="$(cygpath -w "$HOME/.chuspanumeric-playwright/node_modules/@playwright/test/package.json")" \
+ * "$HOME/.chuspanumeric-playwright/node_modules/.bin/playwright" test tests/automatizados/e2e/playground.e2e.test.js
  *
  * Requiere @playwright/test disponible en el entorno.
  */
