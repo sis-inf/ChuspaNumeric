@@ -14,6 +14,13 @@ import {
     derivadaAtrasOrden2
 } from '../../../src/diferencias/diferencia_hacia_atras.js';
 
+import { ErrorParametros } from '../../../src/core/errores.js';
+
+// Los métodos hacia atrás devuelven el contrato estructurado de ChuspaNumeric
+// ({ resultado, ... }); los de hacia adelante devuelven aún un número.
+// Este auxiliar obtiene el valor numérico en ambos casos.
+const valorDe = salida => (typeof salida === 'number' ? salida : salida.resultado);
+
 describe('Diferencia centrada de primera derivada', () => {
     test('calcula correctamente la derivada de una función cúbica', () => {
         const f = x => x ** 3;
@@ -183,7 +190,7 @@ describe('Diferencias hacia adelante de primer orden', () => {
 describe('Diferencias hacia atrás de primer orden', () => {
     test('calcula correctamente la derivada de una función cúbica', () => {
         const f = x => x ** 3;
-        const resultado = diferenciasAtrasGrado1(f, 2, 0.001);
+        const resultado = diferenciasAtrasGrado1(f, 2, 0.001).resultado;
 
         expect(resultado).toBeCloseTo(11.994001, 8);
     });
@@ -192,8 +199,8 @@ describe('Diferencias hacia atrás de primer orden', () => {
         const f = Math.exp;
         const valorReal = Math.exp(1);
 
-        const resultadoGrande = diferenciasAtrasGrado1(f, 1, 0.1);
-        const resultadoPequeno = diferenciasAtrasGrado1(f, 1, 0.01);
+        const resultadoGrande = diferenciasAtrasGrado1(f, 1, 0.1).resultado;
+        const resultadoPequeno = diferenciasAtrasGrado1(f, 1, 0.01).resultado;
 
         const errorGrande = Math.abs(
             (resultadoGrande - valorReal) / valorReal
@@ -211,11 +218,11 @@ describe('Diferencias hacia atrás de primer orden', () => {
         const valorReal = Math.exp(1);
 
         const errorH = Math.abs(
-            diferenciasAtrasGrado1(f, 1, 0.2) - valorReal
+            diferenciasAtrasGrado1(f, 1, 0.2).resultado - valorReal
         );
 
         const errorH2 = Math.abs(
-            diferenciasAtrasGrado1(f, 1, 0.1) - valorReal
+            diferenciasAtrasGrado1(f, 1, 0.1).resultado - valorReal
         );
 
         expect(errorH / errorH2).toBeGreaterThan(1.8);
@@ -224,7 +231,42 @@ describe('Diferencias hacia atrás de primer orden', () => {
     test('rechaza un paso igual a cero', () => {
         expect(() =>
             diferenciasAtrasGrado1(Math.sin, 1, 0)
-        ).toThrow();
+        ).toThrow(ErrorParametros);
+    });
+
+    test('rechaza un paso negativo', () => {
+        expect(() =>
+            diferenciasAtrasGrado1(Math.sin, 1, -0.1)
+        ).toThrow(ErrorParametros);
+    });
+
+    test('rechaza una función inválida', () => {
+        expect(() =>
+            diferenciasAtrasGrado1(5, 1, 0.1)
+        ).toThrow(ErrorParametros);
+    });
+
+    test('rechaza una posición infinita', () => {
+        expect(() =>
+            diferenciasAtrasGrado1(Math.sin, Infinity, 0.1)
+        ).toThrow(ErrorParametros);
+    });
+
+    test('devuelve el contrato estructurado con metadatos de convergencia', () => {
+        const f = x => x ** 3;
+        const salida = diferenciasAtrasGrado1(f, 2, 0.001);
+
+        expect(salida.convergio).toBe(true);
+        expect(salida.iteraciones).toEqual([]);
+        expect(salida.meta.metodo).toBe('diferenciasAtrasGrado1');
+        expect(salida.meta.parametros).toEqual({ f, x: 2, h: 0.001 });
+        expect(typeof salida.meta.tiempo_ms).toBe('number');
+    });
+
+    test('marca convergio = false cuando f produce valores no finitos', () => {
+        const salida = diferenciasAtrasGrado1(() => NaN, 1, 0.1);
+
+        expect(salida.convergio).toBe(false);
     });
 });
 
@@ -234,7 +276,7 @@ describe('Diferencias de tres puntos', () => {
         ['atrás', derivadaAtrasOrden2]
     ])('calcula correctamente la derivada usando tres puntos hacia %s', (_, metodo) => {
         const f = x => x ** 3;
-        const resultado = metodo(f, 2, 0.1);
+        const resultado = valorDe(metodo(f, 2, 0.1));
 
         expect(resultado).toBeCloseTo(11.98, 8);
     });
@@ -246,8 +288,8 @@ describe('Diferencias de tres puntos', () => {
         const f = Math.exp;
         const valorReal = Math.exp(1);
 
-        const errorH = Math.abs(metodo(f, 1, 0.2) - valorReal);
-        const errorH2 = Math.abs(metodo(f, 1, 0.1) - valorReal);
+        const errorH = Math.abs(valorDe(metodo(f, 1, 0.2)) - valorReal);
+        const errorH2 = Math.abs(valorDe(metodo(f, 1, 0.1)) - valorReal);
 
         expect(errorH / errorH2).toBeGreaterThan(3.5);
     });
@@ -257,6 +299,27 @@ describe('Diferencias de tres puntos', () => {
         ['atrás', derivadaAtrasOrden2]
     ])('rechaza un paso igual a cero hacia %s', (_, metodo) => {
         expect(() => metodo(Math.sin, 1, 0)).toThrow();
+    });
+
+    test('hacia atrás rechaza un paso negativo con ErrorParametros', () => {
+        expect(() => derivadaAtrasOrden2(Math.sin, 1, -0.1)).toThrow(ErrorParametros);
+    });
+
+    test('hacia atrás devuelve el contrato estructurado con metadatos de convergencia', () => {
+        const f = x => x ** 3;
+        const salida = derivadaAtrasOrden2(f, 2, 0.1);
+
+        expect(salida.convergio).toBe(true);
+        expect(salida.iteraciones).toEqual([]);
+        expect(salida.meta.metodo).toBe('derivadaAtrasOrden2');
+        expect(salida.meta.parametros).toEqual({ f, x: 2, h: 0.1 });
+        expect(typeof salida.meta.tiempo_ms).toBe('number');
+    });
+
+    test('hacia atrás marca convergio = false cuando f produce valores no finitos', () => {
+        const salida = derivadaAtrasOrden2(() => NaN, 1, 0.1);
+
+        expect(salida.convergio).toBe(false);
     });
 });
 
