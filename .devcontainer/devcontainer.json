@@ -1,0 +1,23 @@
+{
+  "name": "ChuspaNumeric - Node 22",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bullseye",
+  "postCreateCommand": "npm ci",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": {
+      "label": "ChuspaNumeric Playground",
+      "onAutoForward": "notify"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "Orta.vscode-jest",
+        "ms-playwright.playwright"
+      ]
+    }
+  },
+  "remoteUser": "node"
+}
