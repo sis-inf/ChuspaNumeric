@@ -37,7 +37,7 @@ jobs:
         run: npm sbom --sbom-format=cyclonedx > sbom.json
 
       - name: Publicar SBOM
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dependency-sbom
           path: sbom.json
