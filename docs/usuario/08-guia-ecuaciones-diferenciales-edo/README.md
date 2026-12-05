@@ -1,6 +1,7 @@
+
 # Guía de ecuaciones diferenciales ordinarias (EDO)
 
-## 1. Objetivo
+## 1. Objetivo de la guía
 
 Esta guía explica cómo resolver ecuaciones diferenciales ordinarias (EDO) mediante los métodos numéricos disponibles en ChuspaNumeric.
 
@@ -10,16 +11,17 @@ Al finalizar esta guía, el lector podrá:
 
 - Reconocer una ecuación diferencial ordinaria de primer orden.
 - Identificar la función, la condición inicial, el tamaño de paso y el tiempo final.
-- Ejecutar los métodos numéricos de ChuspaNumeric.
+- Ejecutar los métodos de Euler y Runge-Kutta de cuarto orden.
 - Comparar resultados numéricos con soluciones exactas.
+- Interpretar los resultados obtenidos.
 - Identificar errores frecuentes al configurar y ejecutar los métodos.
 
 ## 2. Requisitos previos
 
-Para realizar los ejemplos se necesita:
+Para seguir los ejemplos se necesita:
 
 - Tener instalado Node.js.
-- Tener el repositorio ChuspaNumeric descargado.
+- Tener descargado el repositorio ChuspaNumeric.
 - Abrir una terminal en la carpeta raíz del proyecto.
 - Conocer operaciones matemáticas básicas y funciones de JavaScript.
 
@@ -37,7 +39,7 @@ En esta guía se trabajará con ecuaciones de primer orden expresadas de la sigu
 \frac{dy}{dt}=f(t,y)
 \]
 
-Esto significa que la derivada de la función \(y\) respecto al tiempo \(t\) depende de una función \(f\).
+Esto significa que la derivada de la función desconocida \(y\) respecto al tiempo \(t\) depende de una función \(f\).
 
 ### 3.2. Función \(f(t,y)\)
 
@@ -60,6 +62,8 @@ En JavaScript se representa así:
 ```javascript
 const f = (t, y) => -2 * y;
 ```
+
+La función recibe el instante \(t\) y el valor actual \(y\), y devuelve la derivada.
 
 ### 3.3. Condición inicial
 
@@ -84,11 +88,9 @@ En la API de Euler y RK4 se representa mediante:
 - `x0`: instante inicial.
 - `y0`: valor inicial de la función.
 
-Aunque la API utiliza el nombre `x0`, en los ejemplos se interpreta como la variable independiente \(t\).
+### 3.4. Tamaño de paso
 
-### 3.4. Tamaño de paso \(h\)
-
-El tamaño de paso determina cuánto avanza el método en cada iteración.
+El tamaño de paso, representado por \(h\), indica cuánto avanza el método numérico en cada iteración.
 
 Por ejemplo:
 
@@ -100,6 +102,8 @@ Significa que el cálculo avanza en intervalos de 0.1 unidades.
 
 Un paso más pequeño puede mejorar la aproximación, aunque también requiere más iteraciones. La precisión depende del método y del comportamiento de la ecuación.
 
+En el código se representa mediante el parámetro `h`.
+
 ### 3.5. Tiempo final
 
 El tiempo final indica hasta dónde se desea calcular la solución.
@@ -110,15 +114,15 @@ Por ejemplo:
 t_f=1
 \]
 
-Si se comienza en \(t_0=0\), el objetivo es aproximar la solución hasta el instante 1.
+Esto significa que se desea aproximar la solución desde el instante inicial hasta el instante 1.
 
 En la API de Euler y RK4 se utiliza el parámetro `xFinal`.
 
-## 4. Métodos disponibles
+## 4. Métodos numéricos disponibles
 
 ### 4.1. Método de Euler
 
-Es un método numérico de primer orden. Utiliza la pendiente calculada en el punto actual para aproximar el siguiente valor.
+El método de Euler es un método numérico de primer orden. Utiliza la pendiente calculada en el punto actual para aproximar el siguiente valor.
 
 Su fórmula es:
 
@@ -143,6 +147,8 @@ En el proyecto se importa mediante:
 ```javascript
 import { eulerMejorado } from './src/edo/euler-mejorado.js';
 ```
+
+Su utilización también requiere un objeto con los parámetros de la ecuación y del intervalo.
 
 ### 4.3. Método de Runge-Kutta de cuarto orden (RK4)
 
@@ -178,7 +184,7 @@ En el proyecto se importa mediante:
 import { rungeKutta4 } from './src/edo/runge_kutta_4.js';
 ```
 
-## 5. Ejemplo práctico 1: decaimiento exponencial
+## 5. Ejemplo práctico 1: ecuación diferencial con solución exacta
 
 Se resolverá la siguiente ecuación:
 
@@ -192,12 +198,12 @@ Con la condición inicial:
 y(0)=1
 \]
 
-Parámetros:
+Se utilizarán los siguientes parámetros:
 
 | Parámetro | Valor |
 |---|---:|
 | Función | \(f(t,y)=-2y\) |
-| Tiempo inicial | 0 |
+| Instante inicial | 0 |
 | Valor inicial | 1 |
 | Tamaño de paso | 0.2 |
 | Tiempo final | 1 |
@@ -290,9 +296,15 @@ El error absoluto se calcula mediante:
 E_a=|y_{\text{exacto}}-y_{\text{aproximado}}|
 \]
 
+Para Euler, el error es aproximadamente 0.0575752832.
+
+Para RK4, el error es aproximadamente 0.0000807314.
+
+Esto permite observar que, para este problema y tamaño de paso, RK4 ofrece una aproximación más cercana a la solución exacta.
+
 ## 6. Ejemplo práctico 2: ecuación diferencial no autónoma
 
-Ahora se resolverá:
+Se resolverá la siguiente ecuación:
 
 \[
 \frac{dy}{dt}=t+y
@@ -304,19 +316,19 @@ Con la condición inicial:
 y(0)=1
 \]
 
-Parámetros:
+Se utilizarán los siguientes parámetros:
 
 | Parámetro | Valor |
 |---|---:|
 | Función | \(f(t,y)=t+y\) |
-| Tiempo inicial | 0 |
+| Instante inicial | 0 |
 | Valor inicial | 1 |
 | Tamaño de paso | 0.1 |
 | Tiempo final | 1 |
 
 ### 6.1. Solución exacta
 
-La solución analítica es:
+La solución analítica de esta ecuación es:
 
 \[
 y(t)=2e^t-t-1
@@ -330,7 +342,7 @@ y(1)=2e-2\approx 3.4365636569
 
 ### 6.2. Código para comparar Euler y RK4
 
-Crea un archivo llamado `ejemplo-edo-2.mjs` en la raíz del repositorio:
+Crea un archivo llamado `ejemplo-edo-2.mjs` en la raíz del repositorio y pega el siguiente código:
 
 ```javascript
 import { euler } from './src/edo/euler.js';
@@ -362,40 +374,40 @@ console.log('CONDICION INICIAL: y(0) = 1');
 console.log('TAMANO DE PASO: h = 0.1');
 console.log('TIEMPO FINAL: t = 1');
 
+console.log('\n--- COMPARACION DE RESULTADOS ---');
+
 console.table([
   {
     metodo: 'Euler',
-    aproximacion: aproximacionEuler,
-    errorAbsoluto: Math.abs(exacto - aproximacionEuler),
+    aproximacion: aproximacionEuler.toFixed(10),
+    errorAbsoluto: Math.abs(exacto - aproximacionEuler).toFixed(10),
   },
   {
     metodo: 'RK4',
-    aproximacion: aproximacionRK4,
-    errorAbsoluto: Math.abs(exacto - aproximacionRK4),
+    aproximacion: aproximacionRK4.toFixed(10),
+    errorAbsoluto: Math.abs(exacto - aproximacionRK4).toFixed(10),
   },
   {
     metodo: 'Solucion exacta',
-    aproximacion: exacto,
-    errorAbsoluto: 0,
+    aproximacion: exacto.toFixed(10),
+    errorAbsoluto: '0',
   },
 ]);
 ```
 
-Ejecuta:
+Ejecuta desde la raíz del proyecto:
 
 ```cmd
 node ejemplo-edo-2.mjs
 ```
 
-Resultados aproximados esperados:
+Resultados esperados:
 
 | Método | Aproximación en \(t=1\) | Error absoluto |
 |---|---:|---:|
 | Euler | 3.9926132102 | 0.5560495533 |
 | RK4 | 3.4365594883 | 0.0000041686 |
 | Solución exacta | 3.4365636569 | 0 |
-
-### 6.3. Interpretación
 
 En este ejemplo, Euler presenta una diferencia mayor respecto a la solución exacta.
 
@@ -420,9 +432,29 @@ La precisión no depende únicamente del método: también influyen el tamaño d
 
 ### 7.1. Evidencia de comparación
 
-La siguiente captura muestra los resultados obtenidos al ejecutar los métodos y compararlos con la solución exacta:
+La siguiente captura muestra los resultados obtenidos al ejecutar los tres métodos:
 
 ![Comparación de Euler, Euler mejorado y RK4](captura-03-comparacion.png)
+
+### 7.2. ¿Cómo interpretar los resultados?
+
+Los métodos numéricos generan una secuencia de puntos que representan la solución aproximada de la ecuación diferencial.
+
+Cada punto contiene dos valores:
+
+- La primera coordenada representa el instante de tiempo \(t\).
+- La segunda coordenada representa el valor aproximado de la función \(y(t)\).
+
+Por ejemplo, un punto como `[0.2, 0.64]` indica que, en el instante \(t=0.2\), la solución aproximada es \(y=0.64\).
+
+Para interpretar los resultados:
+
+1. Comprueba que el primer punto coincida con la condición inicial.
+2. Observa cómo cambia el valor de \(y\) en cada paso.
+3. Compara el último punto con la solución exacta, cuando esté disponible.
+4. Calcula el error absoluto para evaluar la diferencia entre la aproximación y el valor exacto.
+
+Un error absoluto menor indica una aproximación más cercana a la solución exacta para el punto evaluado.
 
 ## 8. Errores frecuentes y soluciones
 
@@ -436,7 +468,7 @@ La siguiente captura muestra los resultados obtenidos al ejecutar los métodos y
 const f = (t, y) => -2 * y;
 ```
 
-### 8.2. Utilizar un tamaño de paso igual a cero o negativo
+### 8.2. Utilizar un tamaño de paso inválido
 
 **Problema:** se proporciona un valor de `h` menor o igual a cero.
 
@@ -478,19 +510,17 @@ import { rungeKutta4 } from './src/edo/runge_kutta_4.js';
 E_a=|y_{\text{exacto}}-y_{\text{aproximado}}|
 \]
 
-### 8.6. Utilizar un tamaño de paso que no divide el intervalo
+### 8.6. Suponer que todos los métodos llegan exactamente al tiempo final
 
 **Problema:** se espera que todos los métodos terminen exactamente en el tiempo final, aunque el intervalo no sea múltiplo del paso.
 
 **Solución:** revisar el comportamiento de la implementación. En Euler y RK4 con paso fijo, el último punto calculado puede quedar antes del tiempo final si el paso no divide exactamente el intervalo. En los ejemplos de esta guía se eligieron pasos que sí dividen el intervalo.
 
-## 9. Navegación y documentación relacionada
+## 9. Navegación del manual
 
-- [Índice general de la documentación](../../indice-general.md)
-- [Métodos para resolver ecuaciones diferenciales ordinarias](../../edo-metodos.md)
-- [Siguiente guía de usuario disponible: Álgebra matricial y vectores](../10-guia-algebra-matricial-y-vectores/README.md)
-
-Nota: los capítulos 7 y 9 de la serie de guías de usuario no se encuentran actualmente en la carpeta `docs/usuario`. Por ese motivo, se enlazan los documentos relacionados que sí están disponibles en el repositorio.
+- [Índice de las guías de usuario](../README.md)
+- [Capítulo anterior: Integración numérica](../07-guia-integracion-numerica/README.md)
+- [Capítulo siguiente: Interpolación y splines](../09-guia-interpolacion-y-splines/README.md)
 
 ## 10. Conclusión
 
@@ -498,6 +528,6 @@ Los métodos numéricos permiten aproximar soluciones de ecuaciones diferenciale
 
 El método de Euler es sencillo de implementar y comprender, mientras que RK4 utiliza más evaluaciones de la función por paso para obtener, en muchos problemas, aproximaciones más precisas.
 
-Los ejemplos desarrollados muestran la importancia de comparar los resultados numéricos con soluciones exactas cuando estas se conocen.
+El método de Euler mejorado también permite mejorar la aproximación mediante una predicción y una corrección.
 
 Para obtener resultados confiables es necesario definir correctamente la función, la condición inicial, el tamaño de paso y el intervalo de integración.
