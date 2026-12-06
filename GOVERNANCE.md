@@ -21,7 +21,7 @@ Este documento se alinea con `CONTRIBUTING.md` y `.github/CODEOWNERS` en la defi
 Para que un nuevo método numérico sea aceptado en **ChuspaNumeric**, debe cumplir con los siguientes criterios mínimos:
 
 1. **Relevancia y coherencia numérica**: el método aporta una capacidad numérica diferenciada o complementaria dentro del alcance de la librería, con sustento matemático claro y dominio de validez bien definido.
-2. **Contrato y manejo de errores uniforme**: valida entradas y parámetros de forma consistente, utilizando `ErrorParametros`, prefijos de error estandarizados (`ChuspaNumeric.<metodo>:`) y estructuras de retorno uniformes (`crearResultado`) según las convenciones del proyecto.
+2. **Contrato, telemetría y manejo de errores uniforme**: valida entradas y parámetros de forma consistente, lanza errores tipados (`ErrorParametros`, prefijos de error estandarizados `ChuspaNumeric.<metodo>:`), mide el tiempo de ejecución con `medirTiempo()` registrándolo en `meta.tiempo_ms`, y estructura salidas con contratos uniformes (`crearResultado()`) según las convenciones del proyecto.
 3. **Pruebas unitarias y casos borde**: incluye pruebas automatizadas que cubren casos normales, casos borde, valores inválidos y condiciones de convergencia/tolerancia o estabilidad numérica.
 4. **Documentación**: documenta el propósito del método, firma/parámetros, formato de salida, ejemplos de uso y limitaciones o condiciones de convergencia.
 5. **Compatibilidad**: no introduce rupturas no anunciadas ni degrada la calidad del código existente.
