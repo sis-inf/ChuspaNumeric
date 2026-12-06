@@ -1,11 +1,16 @@
 /**
- * @file Comparación lado a lado de dos métodos de búsqueda de raíces del playground.
+ * @file Comparación lado a lado de métodos de búsqueda de raíces del playground.
  *
  * Se carga como script clásico (playground.js lo agrega con un elemento script),
  * por eso no usa export de ESM. Las funciones puras se publican así:
  *   - En el navegador: window.ChuspaNumericComparacion
  *   - En entornos CommonJS (bundlers que definen module): module.exports
  * La interfaz (panel, tabla y gráfica) solo se inicializa si existe document.
+ *
+ * La API principal es `compararMetodos`, que ejecuta dos o más métodos sobre la
+ * misma entrada y devuelve filas homogéneas con las claves `metodo`, `resultado`,
+ * `iteraciones`, `convergio`, `tiempo_ms` y `error`. Un fallo en un método no
+ * aborta la comparación: se registra en su fila y se continúa con los demás.
  */
 /* global window, document, module, require */
 (function () {
@@ -17,6 +22,7 @@
    * @typedef {Object} MetodoComparable
    * @property {string} id - Identificador interno, por ejemplo 'biseccion'.
    * @property {string} label - Nombre que se muestra en la interfaz.
+   * @property {'intervalo'|'newton'|'secante'} familia - Firma de parámetros que usa el método.
    * @property {string[]} exports - Nombres con los que se busca la función en la librería.
    */
 
@@ -29,14 +35,34 @@
    */
 
   /**
-   * Parámetros comunes con los que se ejecutan ambos métodos.
+   * Parámetros comunes con los que se ejecutan los métodos.
+   *
+   * `f` y `df` pueden ser funciones o expresiones en `x`. Los métodos de
+   * intervalo usan `a` y `b`; Newton-Raphson usa `x0` (por defecto `a`);
+   * Secante usa `x0` y `x1` (por defecto `a` y `b`).
    *
    * @typedef {Object} ParametrosComparacion
-   * @property {(x: number) => number} f - Función cuya raíz se busca.
+   * @property {((x: number) => number)|string} f - Función o expresión cuya raíz se busca.
+   * @property {((x: number) => number)|string} [df] - Derivada opcional para Newton-Raphson.
    * @property {number} a - Extremo izquierdo del intervalo.
    * @property {number} b - Extremo derecho del intervalo.
    * @property {number} tolerancia - Tolerancia de parada.
-   * @property {number} maxIteraciones - Máximo de iteraciones.
+   * @property {number} [maxIteraciones] - Máximo de iteraciones (nombre del formulario).
+   * @property {number} [maxIter] - Máximo de iteraciones (nombre del contrato de la librería).
+   * @property {number} [x0] - Aproximación inicial para Newton-Raphson y Secante.
+   * @property {number} [x1] - Segunda aproximación inicial para Secante.
+   */
+
+  /**
+   * Fila homogénea que devuelve la comparación.
+   *
+   * @typedef {Object} FilaComparacion
+   * @property {string} metodo - Nombre visible del método.
+   * @property {number|null} resultado - Raíz encontrada, o null si el método falló.
+   * @property {number} iteraciones - Cantidad de iteraciones realizadas.
+   * @property {boolean} convergio - Si el método alcanzó la convergencia.
+   * @property {number} tiempo_ms - Tiempo de cálculo en milisegundos.
+   * @property {string|null} error - Mensaje de error individual, o null si no falló.
    */
 
   /** @type {MetodoComparable[]} */
@@ -44,14 +70,72 @@
     {
       id: 'biseccion',
       label: 'Bisección',
+      familia: 'intervalo',
       exports: ['biseccion', 'bisection', 'metodoBiseccion', 'resolverBiseccion']
     },
     {
       id: 'falsaPosicion',
       label: 'Falsa posición',
+      familia: 'intervalo',
       exports: ['falsaPosicion', 'regulaFalsi', 'metodoFalsaPosicion', 'reglaFalsaPosicion']
+    },
+    {
+      id: 'newton',
+      label: 'Newton-Raphson',
+      familia: 'newton',
+      exports: [
+        'newtonRaphson',
+        'newton',
+        'metodoNewtonRaphson',
+        'resolverNewtonRaphson',
+        'newton-raphson'
+      ]
+    },
+    {
+      id: 'secante',
+      label: 'Secante',
+      familia: 'secante',
+      exports: ['secante', 'secant', 'metodoSecante', 'resolverSecante']
     }
   ];
+
+  /**
+   * Funciones matemáticas permitidas en las expresiones del playground.
+   * La evaluación es propia y se restringe a esta lista blanca.
+   */
+  const FUNCIONES_MATEMATICAS = {
+    sin: Math.sin,
+    cos: Math.cos,
+    tan: Math.tan,
+    asin: Math.asin,
+    acos: Math.acos,
+    atan: Math.atan,
+    exp: Math.exp,
+    log: Math.log,
+    ln: Math.log,
+    log10: Math.log10,
+    sqrt: Math.sqrt,
+    abs: Math.abs,
+    pow: Math.pow
+  };
+
+  /** Constantes matemáticas permitidas en las expresiones. */
+  const CONSTANTES_MATEMATICAS = {
+    pi: Math.PI,
+    e: Math.E
+  };
+
+  /**
+   * Devuelve el instante actual en milisegundos.
+   *
+   * @returns {number} Marca de tiempo monótona si performance está disponible.
+   */
+  function ahora() {
+    if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
+      return performance.now();
+    }
+    return Date.now();
+  }
 
   /**
    * Devuelve los objetos donde puede estar cargada la librería.
@@ -136,6 +220,9 @@
   /**
    * Convierte la notación de potencia ^ en el operador ** de JavaScript.
    *
+   * Se conserva por compatibilidad con consumidores anteriores. El compilador
+   * seguro acepta tanto `^` como `**`.
+   *
    * @param {string} expression - Expresión escrita por el usuario.
    * @returns {string} Expresión normalizada.
    */
@@ -144,43 +231,418 @@
   }
 
   /**
-   * Compila una expresión en x a una función, con sin, cos, exp, log, sqrt, pi, e, etc.
+   * Divide una expresión matemática en tokens.
    *
-   * @param {string} expression - Expresión en x, por ejemplo 'x^3 - x - 2'.
-   * @returns {(x: number) => number} Función que evalúa la expresión.
+   * Solo admite números, la variable `x`, constantes/funciones de la lista
+   * blanca, paréntesis, comas y los operadores + - * / ^ (y **).
+   *
+   * @param {string} expresion - Expresión a tokenizar.
+   * @returns {Object[]} Tokens de la expresión.
+   * @throws {Error} Si aparece un carácter no permitido o un número inválido.
    */
-  function compileExpression(expression) {
-    const normalized = normalizeExpression(expression);
+  function tokenizar(expresion) {
+    const texto = String(expresion);
+    const tokens = [];
+    let posicion = 0;
 
-    return new Function(
-      'x',
-      `
-      "use strict";
-      const sin = Math.sin;
-      const cos = Math.cos;
-      const tan = Math.tan;
-      const exp = Math.exp;
-      const log = Math.log;
-      const sqrt = Math.sqrt;
-      const abs = Math.abs;
-      const pow = Math.pow;
-      const pi = Math.PI;
-      const e = Math.E;
-      return (${normalized});
-      `
-    );
+    while (posicion < texto.length) {
+      const caracter = texto[posicion];
+
+      if (/\s/.test(caracter)) {
+        posicion += 1;
+        continue;
+      }
+
+      if (/[0-9]/.test(caracter) || (caracter === '.' && /[0-9]/.test(texto[posicion + 1]))) {
+        const resto = texto.slice(posicion);
+        const coincidencia = resto.match(/^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/);
+
+        if (!coincidencia) {
+          throw new Error(`Número inválido en la posición ${posicion}.`);
+        }
+
+        tokens.push({ tipo: 'numero', valor: Number(coincidencia[0]) });
+        posicion += coincidencia[0].length;
+        continue;
+      }
+
+      if (/[a-zA-Z_]/.test(caracter)) {
+        const resto = texto.slice(posicion);
+        const coincidencia = resto.match(/^[a-zA-Z_][a-zA-Z0-9_]*/);
+        tokens.push({ tipo: 'identificador', valor: coincidencia[0].toLowerCase() });
+        posicion += coincidencia[0].length;
+        continue;
+      }
+
+      if (caracter === '*' && texto[posicion + 1] === '*') {
+        tokens.push({ tipo: '^' });
+        posicion += 2;
+        continue;
+      }
+
+      if ('+-*/^(),'.includes(caracter)) {
+        tokens.push({ tipo: caracter });
+        posicion += 1;
+        continue;
+      }
+
+      throw new Error(`Carácter no permitido en la expresión: '${caracter}'.`);
+    }
+
+    return tokens;
   }
 
   /**
-   * Ejecuta un método de la librería probando las dos firmas habituales
-   * (objeto de parámetros o argumentos posicionales).
+   * Valida la cantidad de argumentos de una función matemática.
+   *
+   * @param {string} nombre - Nombre de la función.
+   * @param {number} cantidad - Argumentos recibidos.
+   * @returns {void}
+   * @throws {Error} Si la aridad no coincide.
+   */
+  function validarAridad(nombre, cantidad) {
+    const esperados = nombre === 'pow' ? 2 : 1;
+
+    if (cantidad !== esperados) {
+      throw new Error(
+        `La función '${nombre}' espera ${esperados} argumento(s) y recibió ${cantidad}.`
+      );
+    }
+  }
+
+  /**
+   * Convierte una expresión en un árbol de sintaxis abstracta.
+   *
+   * Gramática (precedencia habitual):
+   *   expresion := termino (('+'|'-') termino)*
+   *   termino   := unario (('*'|'/') unario)*
+   *   unario    := ('+'|'-') unario | potencia
+   *   potencia  := primario ('^' unario)?
+   *   primario  := numero | 'x' | constante | funcion '(' expresion (',' expresion)* ')' | '(' expresion ')'
+   *
+   * @param {string} expresion - Expresión matemática.
+   * @returns {Object} Árbol de sintaxis abstracta.
+   * @throws {Error} Si la expresión es inválida o contiene identificadores no permitidos.
+   */
+  function parsearExpresion(expresion) {
+    const tokens = tokenizar(expresion);
+    let posicion = 0;
+
+    /**
+     * @returns {Object|undefined} Token actual.
+     */
+    function actual() {
+      return tokens[posicion];
+    }
+
+    /**
+     * @returns {Object} Token actual y avanza.
+     */
+    function avanzar() {
+      posicion += 1;
+      return tokens[posicion - 1];
+    }
+
+    /**
+     * @param {string} tipo - Tipo de token esperado.
+     * @returns {Object} Token consumido.
+     */
+    function esperar(tipo) {
+      const token = actual();
+
+      if (!token || token.tipo !== tipo) {
+        throw new Error(`Se esperaba '${tipo}' en la expresión.`);
+      }
+
+      return avanzar();
+    }
+
+    /**
+     * @returns {Object} Nodo de suma o resta.
+     */
+    function parseExpresion() {
+      let nodo = parseTermino();
+
+      while (actual() && (actual().tipo === '+' || actual().tipo === '-')) {
+        const operador = avanzar().tipo;
+        nodo = { tipo: 'binario', operador, izquierda: nodo, derecha: parseTermino() };
+      }
+
+      return nodo;
+    }
+
+    /**
+     * @returns {Object} Nodo de multiplicación o división.
+     */
+    function parseTermino() {
+      let nodo = parseUnario();
+
+      while (actual() && (actual().tipo === '*' || actual().tipo === '/')) {
+        const operador = avanzar().tipo;
+        nodo = { tipo: 'binario', operador, izquierda: nodo, derecha: parseUnario() };
+      }
+
+      return nodo;
+    }
+
+    /**
+     * @returns {Object} Nodo unario o de potencia.
+     */
+    function parseUnario() {
+      if (actual() && (actual().tipo === '+' || actual().tipo === '-')) {
+        const operador = avanzar().tipo;
+        return { tipo: 'unario', operador, argumento: parseUnario() };
+      }
+
+      return parsePotencia();
+    }
+
+    /**
+     * @returns {Object} Nodo de potencia, asociativa por la derecha.
+     */
+    function parsePotencia() {
+      const base = parsePrimario();
+
+      if (actual() && actual().tipo === '^') {
+        avanzar();
+        return { tipo: 'binario', operador: '^', izquierda: base, derecha: parseUnario() };
+      }
+
+      return base;
+    }
+
+    /**
+     * @param {string} nombre - Identificador ya tokenizado.
+     * @returns {Object} Nodo de variable, constante o función.
+     */
+    function parseIdentificador(nombre) {
+      if (nombre === 'x') {
+        return { tipo: 'variable' };
+      }
+
+      if (Object.prototype.hasOwnProperty.call(CONSTANTES_MATEMATICAS, nombre)) {
+        return { tipo: 'numero', valor: CONSTANTES_MATEMATICAS[nombre] };
+      }
+
+      if (!Object.prototype.hasOwnProperty.call(FUNCIONES_MATEMATICAS, nombre)) {
+        throw new Error(`Identificador no permitido: '${nombre}'.`);
+      }
+
+      esperar('(');
+      const argumentos = [parseExpresion()];
+
+      while (actual() && actual().tipo === ',') {
+        avanzar();
+        argumentos.push(parseExpresion());
+      }
+
+      esperar(')');
+      validarAridad(nombre, argumentos.length);
+
+      return { tipo: 'funcion', nombre, argumentos };
+    }
+
+    /**
+     * @returns {Object} Nodo primario.
+     */
+    function parsePrimario() {
+      const token = actual();
+
+      if (!token) {
+        throw new Error('La expresión está incompleta.');
+      }
+
+      if (token.tipo === 'numero') {
+        avanzar();
+        return { tipo: 'numero', valor: token.valor };
+      }
+
+      if (token.tipo === 'identificador') {
+        avanzar();
+        return parseIdentificador(token.valor);
+      }
+
+      if (token.tipo === '(') {
+        avanzar();
+        const nodo = parseExpresion();
+        esperar(')');
+        return nodo;
+      }
+
+      throw new Error(`Token inesperado en la expresión: '${token.tipo}'.`);
+    }
+
+    const arbol = parseExpresion();
+
+    if (posicion !== tokens.length) {
+      throw new Error('La expresión contiene tokens sobrantes.');
+    }
+
+    return arbol;
+  }
+
+  /**
+   * Evalúa un árbol de expresión en un valor de x.
+   *
+   * @param {Object} nodo - Nodo del árbol.
+   * @param {number} x - Valor de la variable independiente.
+   * @returns {number} Resultado numérico.
+   * @throws {Error} Si el nodo o el operador no están soportados.
+   */
+  function evaluarExpresion(nodo, x) {
+    switch (nodo.tipo) {
+      case 'numero':
+        return nodo.valor;
+
+      case 'variable':
+        return x;
+
+      case 'unario': {
+        const valor = evaluarExpresion(nodo.argumento, x);
+        return nodo.operador === '-' ? -valor : valor;
+      }
+
+      case 'binario': {
+        const izquierda = evaluarExpresion(nodo.izquierda, x);
+        const derecha = evaluarExpresion(nodo.derecha, x);
+
+        switch (nodo.operador) {
+          case '+':
+            return izquierda + derecha;
+          case '-':
+            return izquierda - derecha;
+          case '*':
+            return izquierda * derecha;
+          case '/':
+            return izquierda / derecha;
+          case '^':
+            return Math.pow(izquierda, derecha);
+          default:
+            throw new Error(`Operador no soportado: '${nodo.operador}'.`);
+        }
+      }
+
+      case 'funcion': {
+        const argumentos = nodo.argumentos.map((argumento) => evaluarExpresion(argumento, x));
+
+        if (nodo.nombre === 'pow') {
+          return Math.pow(argumentos[0], argumentos[1]);
+        }
+
+        return FUNCIONES_MATEMATICAS[nodo.nombre](argumentos[0]);
+      }
+
+      default:
+        throw new Error(`Nodo de expresión no soportado: '${nodo.tipo}'.`);
+    }
+  }
+
+  /**
+   * Compila una expresión en x a una función mediante un parser y una lista
+   * blanca de operadores, constantes y funciones, sin ejecutar código arbitrario.
+   *
+   * Admite números, `x`, paréntesis, `+ - * / ^`, `**`, constantes `pi` y `e`,
+   * y las funciones sin, cos, tan, asin, acos, atan, exp, log, ln, log10,
+   * sqrt, abs y pow (de dos argumentos).
+   *
+   * @param {string} expression - Expresión en x, por ejemplo 'x^3 - x - 2'.
+   * @returns {(x: number) => number} Función que evalúa la expresión.
+   * @throws {Error} Si la expresión es inválida o usa identificadores no permitidos.
+   */
+  function compileExpression(expression) {
+    const arbol = parsearExpresion(expression);
+
+    return function evaluarFuncion(x) {
+      if (typeof x !== 'number' || !Number.isFinite(x)) {
+        throw new Error(`La expresión solo puede evaluarse en números finitos. Se recibió: ${x}.`);
+      }
+
+      const valor = evaluarExpresion(arbol, x);
+
+      if (typeof valor !== 'number' || !Number.isFinite(valor)) {
+        throw new Error(`La expresión produjo un valor no finito en x=${x}.`);
+      }
+
+      return valor;
+    };
+  }
+
+  /**
+   * Crea una derivada numérica por diferencias centrales para Newton-Raphson.
+   *
+   * @param {(x: number) => number} f - Función a derivar.
+   * @returns {(x: number) => number} Aproximación de la derivada.
+   */
+  function crearDerivadaNumerica(f) {
+    return function derivada(x) {
+      const h = Math.max(1e-6, Math.abs(x) * 1e-6);
+      return (f(x + h) - f(x - h)) / (2 * h);
+    };
+  }
+
+  /**
+   * Normaliza los parámetros de entrada: compila las expresiones de texto y
+   * mantiene funciones ya compiladas.
+   *
+   * @param {ParametrosComparacion} params - Parámetros de la comparación.
+   * @returns {ParametrosComparacion} Parámetros con `f` y `df` como funciones.
+   * @throws {Error} Si `params` no es un objeto o una expresión es inválida.
+   */
+  function normalizarParametros(params) {
+    if (!params || typeof params !== 'object' || Array.isArray(params)) {
+      throw new Error('Los parámetros de la comparación deben ser un objeto.');
+    }
+
+    return {
+      ...params,
+      f: typeof params.f === 'string' ? compileExpression(params.f) : params.f,
+      df: typeof params.df === 'string' ? compileExpression(params.df) : params.df
+    };
+  }
+
+  /**
+   * Construye los argumentos que espera cada familia de método.
+   *
+   * @param {MetodoComparable} metodo - Método a ejecutar.
+   * @param {ParametrosComparacion} params - Parámetros normalizados.
+   * @returns {Object} Opciones listas para la función de la librería.
+   */
+  function construirParametros(metodo, params) {
+    const maxIter = params.maxIter ?? params.maxIteraciones ?? 100;
+    const base = {
+      f: params.f,
+      tolerancia: params.tolerancia,
+      maxIter
+    };
+
+    if (metodo.familia === 'intervalo') {
+      return { ...base, a: params.a, b: params.b };
+    }
+
+    if (metodo.familia === 'newton') {
+      const df = typeof params.df === 'function' ? params.df : crearDerivadaNumerica(params.f);
+      return { ...base, df, x0: params.x0 ?? params.a };
+    }
+
+    if (metodo.familia === 'secante') {
+      return { ...base, x0: params.x0 ?? params.a, x1: params.x1 ?? params.b };
+    }
+
+    return { ...params, maxIter };
+  }
+
+  /**
+   * Ejecuta un método de la librería con la firma que corresponde a su familia.
+   *
+   * Mantiene un respaldo posicional para los métodos de intervalo, por
+   * compatibilidad con implementaciones antiguas.
    *
    * @param {MetodoComparable} metodo - Método a ejecutar.
    * @param {ParametrosComparacion} params - Parámetros de entrada.
    * @param {Object} [libreria] - Librería a usar fuera del navegador; si se omite,
    *   se busca en los globales (y con require en CommonJS).
    * @returns {*} Lo que devuelve el método de la librería.
-   * @throws {Error} Si el método no está cargado o ninguna firma funciona.
+   * @throws {Error} Si el método no está cargado o no se puede ejecutar.
    */
   function ejecutarMetodo(metodo, params, libreria) {
     const fn = findExport(metodo.exports, libreria);
@@ -189,29 +651,21 @@
       throw new Error(`No se encontró el método exportado: ${metodo.label}`);
     }
 
-    const intentos = [
-      () => fn({
-        f: params.f,
-        funcion: params.f,
-        a: params.a,
-        b: params.b,
-        tolerancia: params.tolerancia,
-        maxIteraciones: params.maxIteraciones
-      }),
-      () => fn(params.f, params.a, params.b, params.tolerancia, params.maxIteraciones)
-    ];
+    const parametros = construirParametros(metodo, params);
 
-    let ultimoError = null;
+    try {
+      return fn(parametros);
+    } catch (error) {
+      if (metodo.familia !== 'intervalo') {
+        throw error;
+      }
 
-    for (const intento of intentos) {
       try {
-        return intento();
-      } catch (error) {
-        ultimoError = error;
+        return fn(params.f, params.a, params.b, params.tolerancia, parametros.maxIter);
+      } catch {
+        throw error;
       }
     }
-
-    throw ultimoError || new Error(`No se pudo ejecutar ${metodo.label}`);
   }
 
   /**
@@ -373,6 +827,192 @@
   }
 
   /**
+   * Lee el tiempo reportado por el resultado o usa el tiempo medido localmente.
+   *
+   * @param {*} bruto - Resultado devuelto por el método.
+   * @param {number} respaldo - Tiempo medido alrededor de la llamada.
+   * @returns {number} Tiempo en milisegundos.
+   */
+  function leerTiempo(bruto, respaldo) {
+    if (
+      bruto &&
+      bruto.meta &&
+      typeof bruto.meta.tiempo_ms === 'number' &&
+      Number.isFinite(bruto.meta.tiempo_ms)
+    ) {
+      return Math.max(0, bruto.meta.tiempo_ms);
+    }
+
+    if (bruto && typeof bruto.tiempoMs === 'number' && Number.isFinite(bruto.tiempoMs)) {
+      return Math.max(0, bruto.tiempoMs);
+    }
+
+    return Math.max(0, respaldo);
+  }
+
+  /**
+   * Crea una fila homogénea a partir de un resultado exitoso.
+   *
+   * @param {MetodoComparable} metodo - Método ejecutado.
+   * @param {*} bruto - Resultado devuelto por la librería.
+   * @param {number} tiempoRespaldo - Tiempo medido localmente.
+   * @returns {FilaComparacion} Fila normalizada.
+   */
+  function crearFila(metodo, bruto, tiempoRespaldo) {
+    return {
+      metodo: metodo.label,
+      resultado: extraerResultadoNumerico(bruto),
+      iteraciones: extraerIteraciones(bruto).length,
+      convergio: Boolean(bruto && bruto.convergio),
+      tiempo_ms: leerTiempo(bruto, tiempoRespaldo),
+      error: null
+    };
+  }
+
+  /**
+   * Crea una fila homogénea para un método que falló.
+   *
+   * @param {MetodoComparable|null} metodo - Método que falló.
+   * @param {*} error - Error capturado.
+   * @param {number} tiempoRespaldo - Tiempo medido localmente.
+   * @returns {FilaComparacion} Fila normalizada con el error individual.
+   */
+  function crearFilaError(metodo, error, tiempoRespaldo) {
+    const mensaje = error && error.message ? error.message : String(error);
+
+    return {
+      metodo: metodo && metodo.label ? metodo.label : 'Método desconocido',
+      resultado: null,
+      iteraciones: 0,
+      convergio: false,
+      tiempo_ms: Math.max(0, tiempoRespaldo),
+      error: mensaje
+    };
+  }
+
+  /**
+   * Busca un método compatible por su id.
+   *
+   * @param {string} id - Id del método, por ejemplo 'falsaPosicion'.
+   * @returns {MetodoComparable|undefined} El método, o undefined si no existe.
+   */
+  function obtenerMetodo(id) {
+    return metodosCompatibles.find((metodo) => metodo.id === id);
+  }
+
+  /**
+   * Resuelve una entrada de la comparación a un método comparable.
+   *
+   * @param {MetodoComparable|string} entrada - Descriptor o id del método.
+   * @returns {MetodoComparable|null} El método, o null si no se reconoce.
+   */
+  function resolverMetodo(entrada) {
+    if (typeof entrada === 'string') {
+      return obtenerMetodo(entrada) || null;
+    }
+
+    if (entrada && typeof entrada === 'object' && Array.isArray(entrada.exports)) {
+      return entrada;
+    }
+
+    return null;
+  }
+
+  /**
+   * Ejecuta dos o más métodos sobre la misma entrada y conserva el resultado
+   * bruto de cada uno para renderizar tablas y gráficas.
+   *
+   * Cada método se ejecuta dentro de su propio try/catch: si uno falla, su fila
+   * queda con el error y la comparación continúa con los demás.
+   *
+   * @param {Array<MetodoComparable|string>} metodos - Métodos a comparar (mínimo 2).
+   * @param {ParametrosComparacion} params - Parámetros comunes.
+   * @param {Object} [libreria] - Librería a usar fuera del navegador.
+   * @returns {{fila: FilaComparacion, bruto: *}[]} Filas y resultados brutos.
+   * @throws {Error} Si se reciben menos de dos métodos o parámetros inválidos.
+   */
+  function compararMetodosDetallado(metodos, params, libreria) {
+    if (!Array.isArray(metodos) || metodos.length < 2) {
+      throw new Error('La comparación requiere al menos dos métodos.');
+    }
+
+    return metodos.map((entrada) => {
+      const metodo = resolverMetodo(entrada);
+      const inicio = ahora();
+
+      try {
+        if (!metodo) {
+          throw new Error(`Método no reconocido: ${String(entrada)}.`);
+        }
+
+        const parametros = normalizarParametros(params);
+        const bruto = ejecutarMetodo(metodo, parametros, libreria);
+
+        return {
+          fila: crearFila(metodo, bruto, ahora() - inicio),
+          bruto
+        };
+      } catch (error) {
+        return {
+          fila: crearFilaError(metodo, error, ahora() - inicio),
+          bruto: null
+        };
+      }
+    });
+  }
+
+  /**
+   * Ejecuta dos o más métodos sobre la misma entrada y devuelve filas homogéneas
+   * listas para renderizar. Los errores individuales no abortan la comparación.
+   *
+   * @param {Array<MetodoComparable|string>} metodos - Métodos a comparar (mínimo 2).
+   * @param {ParametrosComparacion} params - Parámetros comunes.
+   * @param {Object} [libreria] - Librería a usar fuera del navegador.
+   * @returns {FilaComparacion[]} Una fila por método, con `metodo`, `resultado`,
+   *   `iteraciones`, `convergio`, `tiempo_ms` y `error`.
+   * @throws {Error} Si se reciben menos de dos métodos.
+   */
+  function compararMetodos(metodos, params, libreria) {
+    return compararMetodosDetallado(metodos, params, libreria).map((resultado) => resultado.fila);
+  }
+
+  /**
+   * Crea un elemento HTML con clase y texto opcionales.
+   *
+   * @param {string} etiqueta - Nombre de la etiqueta HTML.
+   * @param {string} [clase] - Clase CSS.
+   * @param {string} [texto] - Texto del elemento.
+   * @returns {HTMLElement} Elemento creado.
+   */
+  function crearElemento(etiqueta, clase, texto) {
+    const elemento = document.createElement(etiqueta);
+
+    if (clase) {
+      elemento.className = clase;
+    }
+
+    if (texto !== undefined) {
+      elemento.textContent = texto;
+    }
+
+    return elemento;
+  }
+
+  /**
+   * Formatea un número para mostrarlo en la tabla de resumen.
+   *
+   * @param {number|null} valor - Número a formatear.
+   * @returns {string} Texto del número o un guion si no hay valor.
+   */
+  function formatearNumero(valor) {
+    if (typeof valor !== 'number' || !Number.isFinite(valor)) {
+      return '—';
+    }
+
+    return Number(valor.toPrecision(10)).toString();
+  }
+
+  /**
    * Dibuja en el contenedor la tabla de iteraciones de un resultado.
    *
    * @param {HTMLElement} contenedor - Elemento donde se dibuja la tabla.
@@ -383,7 +1023,7 @@
   function renderizarTabla(contenedor, titulo, resultado) {
     const iteraciones = extraerIteraciones(resultado);
 
-    contenedor.innerHTML = '';
+    contenedor.replaceChildren();
 
     const heading = document.createElement('h3');
     heading.textContent = titulo;
@@ -433,6 +1073,76 @@
     table.appendChild(thead);
     table.appendChild(tbody);
     wrapper.appendChild(table);
+    contenedor.appendChild(wrapper);
+  }
+
+  /**
+   * Muestra un mensaje en el lugar donde iría una tabla de iteraciones.
+   *
+   * @param {HTMLElement} contenedor - Elemento donde se dibuja el mensaje.
+   * @param {string} titulo - Título del bloque.
+   * @param {string} mensaje - Texto a mostrar.
+   * @returns {void}
+   */
+  function renderizarMensaje(contenedor, titulo, mensaje) {
+    contenedor.replaceChildren();
+
+    const heading = crearElemento('h3', undefined, titulo);
+    const parrafo = crearElemento('p', undefined, mensaje);
+
+    contenedor.append(heading, parrafo);
+  }
+
+  /**
+   * Dibuja la tabla de resumen con las filas homogéneas de la comparación.
+   *
+   * @param {HTMLElement} contenedor - Elemento donde se dibuja el resumen.
+   * @param {FilaComparacion[]} filas - Filas devueltas por compararMetodos.
+   * @returns {void}
+   */
+  function renderizarResumen(contenedor, filas) {
+    contenedor.replaceChildren();
+    contenedor.appendChild(crearElemento('h3', undefined, 'Resumen de la comparación'));
+
+    const wrapper = crearElemento('div', 'comparison-table-wrapper');
+    const tabla = document.createElement('table');
+    const thead = document.createElement('thead');
+    const tbody = document.createElement('tbody');
+    const columnas = ['Método', 'Resultado', 'Iteraciones', 'Convergió', 'Tiempo (ms)', 'Error'];
+
+    const filaEncabezado = document.createElement('tr');
+
+    columnas.forEach((columna) => {
+      const th = document.createElement('th');
+      th.textContent = columna;
+      filaEncabezado.appendChild(th);
+    });
+
+    thead.appendChild(filaEncabezado);
+
+    filas.forEach((fila) => {
+      const tr = document.createElement('tr');
+      const valores = [
+        fila.metodo,
+        formatearNumero(fila.resultado),
+        String(fila.iteraciones),
+        fila.convergio ? 'Sí' : 'No',
+        fila.tiempo_ms.toFixed(3),
+        fila.error || ''
+      ];
+
+      valores.forEach((valor) => {
+        const td = document.createElement('td');
+        td.textContent = valor;
+        tr.appendChild(td);
+      });
+
+      tbody.appendChild(tr);
+    });
+
+    tabla.appendChild(thead);
+    tabla.appendChild(tbody);
+    wrapper.appendChild(tabla);
     contenedor.appendChild(wrapper);
   }
 
@@ -599,6 +1309,7 @@
       .comparison-table-wrapper {
         overflow: auto;
         max-height: 360px;
+        margin-top: 16px;
       }
 
       @media (max-width: 720px) {
@@ -627,13 +1338,53 @@
   }
 
   /**
-   * Busca un método compatible por su id.
+   * Crea un campo de formulario con etiqueta e input.
    *
-   * @param {string} id - Id del método, por ejemplo 'falsaPosicion'.
-   * @returns {MetodoComparable|undefined} El método, o undefined si no existe.
+   * @param {Object} opciones - Configuración del campo.
+   * @param {string} opciones.id - Id del input.
+   * @param {string} opciones.label - Texto de la etiqueta.
+   * @param {string} opciones.tipo - Tipo del input.
+   * @param {string} opciones.valor - Valor inicial.
+   * @param {string} [opciones.paso] - Atributo step.
+   * @param {boolean} [opciones.ancho] - Si ocupa todo el ancho.
+   * @returns {HTMLElement} Contenedor del campo.
    */
-  function obtenerMetodo(id) {
-    return metodosCompatibles.find((metodo) => metodo.id === id);
+  function crearCampo(opciones) {
+    const contenedor = crearElemento('div', opciones.ancho ? 'field wide' : 'field');
+    const etiqueta = crearElemento('label', undefined, opciones.label);
+    const input = crearElemento('input');
+
+    etiqueta.setAttribute('for', opciones.id);
+    input.id = opciones.id;
+    input.type = opciones.tipo;
+    input.value = opciones.valor;
+
+    if (opciones.paso) {
+      input.step = opciones.paso;
+    }
+
+    contenedor.append(etiqueta, input);
+    return contenedor;
+  }
+
+  /**
+   * Crea un select de métodos con su etiqueta.
+   *
+   * @param {string} id - Id del select.
+   * @param {string} label - Texto de la etiqueta.
+   * @returns {HTMLElement} Contenedor del select.
+   */
+  function crearSelectMetodos(id, label) {
+    const contenedor = crearElemento('div', 'field');
+    const etiqueta = crearElemento('label', undefined, label);
+    const select = document.createElement('select');
+
+    etiqueta.setAttribute('for', id);
+    select.id = id;
+    metodosCompatibles.forEach((metodo) => crearOpcionMetodo(select, metodo));
+
+    contenedor.append(etiqueta, select);
+    return contenedor;
   }
 
   /**
@@ -642,99 +1393,179 @@
    * @returns {void}
    */
   function inicializarComparacion() {
+    if (document.getElementById('comparison-run-button')) return;
+
     inyectarEstilos();
 
     const app = document.querySelector('.app') || document.body;
-    const panel = document.createElement('section');
+    const panel = crearElemento('section', 'panel comparison-panel');
 
-    panel.className = 'panel comparison-panel';
-    panel.innerHTML = `
-      <h2>Comparación lado a lado</h2>
-      <p class="description">
-        Selecciona dos métodos compatibles de búsqueda de raíces, usa los mismos parámetros
-        de entrada y compara la velocidad de convergencia mediante sus tablas de iteraciones
-        y una gráfica superpuesta del error.
-      </p>
+    panel.appendChild(crearElemento('h2', undefined, 'Comparación lado a lado'));
+    panel.appendChild(
+      crearElemento(
+        'p',
+        'description',
+        'Selecciona dos métodos compatibles, usa los mismos parámetros de entrada y compara ' +
+          'su resultado, número de iteraciones, convergencia y tiempo de cálculo.'
+      )
+    );
 
-      <div class="comparison-grid">
-        <div class="field">
-          <label for="comparison-method-a">Método A</label>
-          <select id="comparison-method-a"></select>
-        </div>
+    const grid = crearElemento('div', 'comparison-grid');
 
-        <div class="field">
-          <label for="comparison-method-b">Método B</label>
-          <select id="comparison-method-b"></select>
-        </div>
+    grid.appendChild(crearSelectMetodos('comparison-method-a', 'Método A'));
+    grid.appendChild(crearSelectMetodos('comparison-method-b', 'Método B'));
+    grid.appendChild(
+      crearCampo({
+        id: 'comparison-function',
+        label: 'f(x)',
+        tipo: 'text',
+        valor: 'x^3 - x - 2',
+        ancho: true
+      })
+    );
+    grid.appendChild(
+      crearCampo({ id: 'comparison-a', label: 'a / x0', tipo: 'number', valor: '1', paso: 'any' })
+    );
+    grid.appendChild(
+      crearCampo({ id: 'comparison-b', label: 'b / x1', tipo: 'number', valor: '2', paso: 'any' })
+    );
+    grid.appendChild(
+      crearCampo({
+        id: 'comparison-tolerance',
+        label: 'Tolerancia',
+        tipo: 'number',
+        valor: '0.0001',
+        paso: 'any'
+      })
+    );
+    grid.appendChild(
+      crearCampo({
+        id: 'comparison-max',
+        label: 'Máx. iteraciones',
+        tipo: 'number',
+        valor: '50',
+        paso: '1'
+      })
+    );
 
-        <div class="field wide">
-          <label for="comparison-function">f(x)</label>
-          <input id="comparison-function" type="text" value="x^3 - x - 2" />
-        </div>
+    panel.appendChild(grid);
 
-        <div class="field">
-          <label for="comparison-a">a</label>
-          <input id="comparison-a" type="number" step="any" value="1" />
-        </div>
+    const acciones = crearElemento('div', 'comparison-actions');
+    const boton = crearElemento('button', undefined, 'Comparar métodos');
+    boton.id = 'comparison-run-button';
+    boton.type = 'button';
+    acciones.appendChild(boton);
+    panel.appendChild(acciones);
 
-        <div class="field">
-          <label for="comparison-b">b</label>
-          <input id="comparison-b" type="number" step="any" value="2" />
-        </div>
+    const status = crearElemento('p', 'comparison-status');
+    status.id = 'comparison-status';
+    status.setAttribute('role', 'status');
+    panel.appendChild(status);
 
-        <div class="field">
-          <label for="comparison-tolerance">Tolerancia</label>
-          <input id="comparison-tolerance" type="number" step="any" value="0.0001" />
-        </div>
+    const canvas = crearElemento('canvas', 'comparison-chart');
+    canvas.id = 'comparison-chart';
+    panel.appendChild(canvas);
 
-        <div class="field">
-          <label for="comparison-max">Máx. iteraciones</label>
-          <input id="comparison-max" type="number" step="1" value="50" />
-        </div>
-      </div>
+    const resumen = crearElemento('div');
+    resumen.id = 'comparison-summary';
+    panel.appendChild(resumen);
 
-      <div class="comparison-actions">
-        <button id="comparison-run-button" type="button">Comparar métodos</button>
-      </div>
-
-      <p id="comparison-status" class="comparison-status"></p>
-
-      <canvas id="comparison-chart" class="comparison-chart"></canvas>
-
-      <div class="comparison-tables">
-        <div id="comparison-table-a"></div>
-        <div id="comparison-table-b"></div>
-      </div>
-    `;
+    const tablas = crearElemento('div', 'comparison-tables');
+    const tablaA = crearElemento('div');
+    const tablaB = crearElemento('div');
+    tablaA.id = 'comparison-table-a';
+    tablaB.id = 'comparison-table-b';
+    tablas.append(tablaA, tablaB);
+    panel.appendChild(tablas);
 
     app.appendChild(panel);
 
-    const selectA = document.getElementById('comparison-method-a');
-    const selectB = document.getElementById('comparison-method-b');
-
-    metodosCompatibles.forEach((metodo) => {
-      crearOpcionMetodo(selectA, metodo);
-      crearOpcionMetodo(selectB, metodo);
-    });
-
-    selectB.value = 'falsaPosicion';
-
-    document
-      .getElementById('comparison-run-button')
-      .addEventListener('click', ejecutarComparacion);
+    document.getElementById('comparison-method-a').value = 'biseccion';
+    document.getElementById('comparison-method-b').value = 'newton';
+    boton.addEventListener('click', ejecutarComparacion);
   }
 
   /**
-   * Lee el formulario, ejecuta los dos métodos y muestra tablas y gráfica.
-   * Si algo falla, muestra el mensaje de error en el estado.
+   * Lee un número finito del formulario.
+   *
+   * @param {string} id - Id del input.
+   * @param {string} nombre - Nombre para el mensaje de error.
+   * @returns {number} Valor numérico finito.
+   * @throws {Error} Si el valor no es un número finito.
+   */
+  function leerNumero(id, nombre) {
+    const texto = document.getElementById(id).value.trim();
+
+    if (!texto) {
+      throw new Error(`${nombre} no puede estar vacío.`);
+    }
+
+    const valor = Number(texto);
+
+    if (!Number.isFinite(valor)) {
+      throw new Error(`${nombre} debe ser un número finito.`);
+    }
+
+    return valor;
+  }
+
+  /**
+   * Lee y valida los parámetros comunes del formulario.
+   *
+   * @returns {ParametrosComparacion} Parámetros listos para comparar.
+   * @throws {Error} Si algún valor no es válido o la expresión es inválida.
+   */
+  function leerParametros() {
+    const a = leerNumero('comparison-a', 'a');
+    const b = leerNumero('comparison-b', 'b');
+    const tolerancia = leerNumero('comparison-tolerance', 'La tolerancia');
+    const maxIteraciones = leerNumero('comparison-max', 'El máximo de iteraciones');
+
+    if (tolerancia <= 0) {
+      throw new Error('La tolerancia debe ser mayor que cero.');
+    }
+
+    if (!Number.isInteger(maxIteraciones) || maxIteraciones < 1) {
+      throw new Error('El máximo de iteraciones debe ser un entero mayor o igual a 1.');
+    }
+
+    return {
+      f: compileExpression(document.getElementById('comparison-function').value),
+      a,
+      b,
+      tolerancia,
+      maxIteraciones,
+      x0: a,
+      x1: b
+    };
+  }
+
+  /**
+   * Obtiene el mensaje de un error capturado.
+   *
+   * @param {*} error - Error capturado.
+   * @returns {string} Mensaje legible.
+   */
+  function mensajeDeError(error) {
+    if (error && typeof error.message === 'string' && error.message) {
+      return error.message;
+    }
+
+    return String(error);
+  }
+
+  /**
+   * Lee el formulario, ejecuta los dos métodos y muestra el resumen, las tablas
+   * y la gráfica. Los errores de un método no impiden mostrar el resultado del otro.
    *
    * @returns {void}
    */
   function ejecutarComparacion() {
     const status = document.getElementById('comparison-status');
     const canvas = document.getElementById('comparison-chart');
-    const tableA = document.getElementById('comparison-table-a');
-    const tableB = document.getElementById('comparison-table-b');
+    const resumen = document.getElementById('comparison-summary');
+    const tablaA = document.getElementById('comparison-table-a');
+    const tablaB = document.getElementById('comparison-table-b');
 
     try {
       const metodoA = obtenerMetodo(document.getElementById('comparison-method-a').value);
@@ -748,29 +1579,51 @@
         throw new Error('Selecciona dos métodos distintos para comparar.');
       }
 
-      const params = {
-        f: compileExpression(document.getElementById('comparison-function').value),
-        a: Number(document.getElementById('comparison-a').value),
-        b: Number(document.getElementById('comparison-b').value),
-        tolerancia: Number(document.getElementById('comparison-tolerance').value),
-        maxIteraciones: Number(document.getElementById('comparison-max').value)
-      };
+      const params = leerParametros();
+      const detalle = compararMetodosDetallado([metodoA, metodoB], params);
+      const resultadoA = detalle[0];
+      const resultadoB = detalle[1];
 
-      const resultadoA = ejecutarMetodo(metodoA, params);
-      const resultadoB = ejecutarMetodo(metodoB, params);
+      renderizarResumen(
+        resumen,
+        detalle.map((item) => item.fila)
+      );
 
-      const serieA = construirSerieError(resultadoA);
-      const serieB = construirSerieError(resultadoB);
+      if (resultadoA.bruto) {
+        renderizarTabla(tablaA, metodoA.label, resultadoA.bruto);
+      } else {
+        renderizarMensaje(
+          tablaA,
+          metodoA.label,
+          resultadoA.fila.error || 'No se pudo ejecutar el método.'
+        );
+      }
 
-      renderizarTabla(tableA, metodoA.label, resultadoA);
-      renderizarTabla(tableB, metodoB.label, resultadoB);
+      if (resultadoB.bruto) {
+        renderizarTabla(tablaB, metodoB.label, resultadoB.bruto);
+      } else {
+        renderizarMensaje(
+          tablaB,
+          metodoB.label,
+          resultadoB.fila.error || 'No se pudo ejecutar el método.'
+        );
+      }
+
+      const serieA = resultadoA.bruto ? construirSerieError(resultadoA.bruto) : [];
+      const serieB = resultadoB.bruto ? construirSerieError(resultadoB.bruto) : [];
       dibujarGrafica(canvas, serieA, serieB, metodoA.label, metodoB.label);
 
-      status.textContent = `Comparación ejecutada: ${metodoA.label} vs ${metodoB.label}.`;
+      const errores = detalle.filter((item) => item.fila.error).length;
+      status.textContent =
+        errores === 0
+          ? `Comparación ejecutada: ${metodoA.label} vs ${metodoB.label}.`
+          : `Comparación ejecutada con ${errores} error(es). Revisa el resumen.`;
     } catch (error) {
-      status.textContent = error && error.message ? error.message : String(error);
-      tableA.innerHTML = '';
-      tableB.innerHTML = '';
+      const mensaje = mensajeDeError(error);
+      status.textContent = mensaje;
+      resumen.replaceChildren();
+      renderizarMensaje(tablaA, 'Método A', mensaje);
+      renderizarMensaje(tablaB, 'Método B', mensaje);
       dibujarGrafica(canvas, [], [], '', '');
     }
   }
@@ -782,13 +1635,18 @@
     metodosCompatibles,
     normalizeExpression,
     compileExpression,
+    compararMetodos,
+    compararMetodosDetallado,
     ejecutarMetodo,
+    construirParametros,
+    crearDerivadaNumerica,
     extraerIteraciones,
     extraerAproximacion,
     extraerError,
     extraerResultadoNumerico,
     construirSerieError,
-    obtenerMetodo
+    obtenerMetodo,
+    ejecutarComparacion
   };
 
   if (typeof module !== 'undefined' && module.exports) {
