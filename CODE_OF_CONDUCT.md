@@ -46,8 +46,8 @@ Este Código de Conducta aplica dentro de todos los espacios del proyecto y la c
 
 Los casos de comportamiento abusivo, de acoso o de otro modo inaceptable pueden ser reportados confidencialmente al equipo de administración y mantenedores de *sis-inf / ChuspaNumeric* a través de:
 
-* *Contacto directo con los mantenedores de sis-inf*: escribiendo de forma privada a los responsables del repositorio indicados en .github/CODEOWNERS y GOVERNANCE.md o mediante los canales oficiales de comunicación de la organización sis-inf.
-* *Reporte formal en el proyecto*: si el incidente no requiere confidencialidad sensible, también puede notificarse mediante los canales de contacto definidos en SUPPORT.md y CONTRIBUTING.md.
+* **Contacto directo con los mantenedores de `sis-inf`**: escribiendo de forma privada a los administradores o responsables del repositorio `sis-inf/ChuspaNumeric` a través de sus perfiles oficiales en GitHub o los canales institucionales de la organización `sis-inf`.
+* **Reporte formal en el repositorio**: si el incidente no requiere confidencialidad sensible, también puede notificarse abriendo un *Issue* en `https://github.com/sis-inf/ChuspaNumeric/issues` o siguiendo las pautas de comunicación descritas en `CONTRIBUTING.md`.
 
 Todas las quejas serán revisadas e investigadas de manera puntual, imparcial y justa. Todos los administradores de la comunidad están obligados a respetar la privacidad y la seguridad de quienes reporten incidentes.
 
@@ -74,5 +74,5 @@ Los administradores de la comunidad seguirán estas Guías de Impacto en la Comu
 
 ## Coherencia y atribución
 
-* Este Código de Conducta complementa y es coherente con las normas de contribución de [CONTRIBUTING.md](CONTRIBUTING.md), la gobernanza en [GOVERNANCE.md](GOVERNANCE.md) y los términos de la licencia abierta del proyecto en [LICENSE](LICENSE).
+* Este Código de Conducta complementa y es coherente con las normas de contribución de [CONTRIBUTING.md](CONTRIBUTING.md) y los términos de la licencia abierta del proyecto en [LICENSE](LICENSE).
 * Este Código de Conducta es una adaptación de la versión *2.1* del *Contributor Covenant*, disponible en [https://www.contributor-covenant.org/es/version/2/1/code_of_conduct/](https://www.contributor-covenant.org/es/version/2/1/code_of_conduct/).
