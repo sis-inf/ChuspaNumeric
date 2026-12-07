@@ -349,37 +349,81 @@ La aproximación coincide con el valor exacto dentro de la precisión numérica 
 
 ### Ejemplo 2. Comparar diferentes métodos
 
-Se utiliza nuevamente:
+Se comparan los métodos utilizando la misma función y los mismos límites:
 
 \[
 I=\int_0^1 x^2\,dx=\frac{1}{3}
 \]
 
-Los siguientes resultados corresponden a ejecuciones realizadas con los parámetros indicados:
+El valor exacto es \(1/3 \approx 0.3333333333\).
 
-| Método | Resultado |
-|---|---:|
-| Trapecio | 0.3333500000 |
-| Simpson 1/3 | 0.3333333333 |
-| Simpson 3/8 | 0.3333333333 |
-| Simpson compuesto | 0.3333333333 |
-| Simpson adaptativo | 0.3333333333 |
-| Punto medio | 0.3333250000 |
-| Romberg | 0.3333333333 |
-| Gauss-Legendre | 0.3333333333 |
-| Monte Carlo | 0.3322833739 |
+#### Código reproducible
 
-El valor exacto es aproximadamente `0.3333333333`.
+Desde la raíz del repositorio, crea un archivo temporal llamado `ejemplo-integracion-comparacion.mjs` con este contenido:
+
+```javascript
+import { trapecio } from './src/integracion/trapecio.js';
+import { simpson13 } from './src/integracion/simpson-13.js';
+import { simpson38 } from './src/integracion/simpson-38.js';
+import { simpsonCompuesto } from './src/integracion/simpson_compuesto.js';
+import { simpsonAdaptativo } from './src/integracion/simpson_adaptativo.js';
+import { puntoMedio } from './src/integracion/punto_medio.js';
+import { romberg } from './src/integracion/romberg.js';
+import gaussLegendre from './src/integracion/gauss_legendre.js';
+import { integracionMonteCarlo } from './src/integracion/monte_carlo.js';
+
+const f = x => x ** 2;
+
+const resultados = [
+  ['Trapecio', trapecio({ f, a: 0, b: 1, n: 100 })],
+  ['Simpson 1/3', simpson13({ f, a: 0, b: 1, n: 100 })],
+  ['Simpson 3/8', simpson38({ f, a: 0, b: 1, n: 99 })],
+  ['Simpson compuesto', simpsonCompuesto(f, 0, 1, 100)],
+  ['Simpson adaptativo', simpsonAdaptativo({
+    f, a: 0, b: 1, tolerancia: 1e-6, profundidadMaxima: 20
+  })],
+  ['Punto medio', puntoMedio({ f, a: 0, b: 1, n: 100 })],
+  ['Romberg', romberg({ f, a: 0, b: 1, nMax: 10, tolerancia: 1e-8 })],
+  ['Gauss-Legendre', gaussLegendre(f, 0, 1, 4)],
+  ['Monte Carlo', integracionMonteCarlo(f, 0, 1, 100000)]
+];
+
+for (const [metodo, resultado] of resultados) {
+  console.log(`${metodo}:`, resultado);
+}
+```
+
+Ejecuta el ejemplo desde la raíz del repositorio:
+
+```bash
+node ejemplo-integracion-comparacion.mjs
+```
+
+Los métodos se importan directamente desde sus archivos internos para documentar las implementaciones utilizadas. Esto no significa que todos estén disponibles desde la API pública del paquete.
+
+#### Parámetros y resultados observados
+
+| Método | Parámetros principales | Resultado |
+|---|---|---:|
+| Trapecio | n = 100 | 0.3333500000 |
+| Simpson 1/3 | n = 100 | 0.3333333333 |
+| Simpson 3/8 | n = 99 | 0.3333333333 |
+| Simpson compuesto | n = 100 | 0.3333333333 |
+| Simpson adaptativo | tolerancia = 1e-6; profundidad máxima = 20 | 0.3333333333 |
+| Punto medio | n = 100 | 0.3333250000 |
+| Romberg | nMax = 10; tolerancia = 1e-8 | 0.3333333333 |
+| Gauss-Legendre | 4 puntos | 0.3333333333 |
+| Monte Carlo | 100000 muestras | 0.3320196437 |
+
+Los resultados corresponden a ejecuciones reales con \(f(x)=x^2\), \(a=0\) y \(b=1\). Los valores de la tabla se muestran redondeados a diez decimales.
 
 **Interpretación:**
 
 - Trapecio y punto medio presentan pequeñas diferencias respecto al valor exacto.
-- Los métodos de Simpson, Romberg y Gauss-Legendre obtuvieron aproximaciones muy cercanas al valor exacto.
-- Monte Carlo produjo una aproximación diferente debido a la aleatoriedad del muestreo.
+- Simpson, Romberg y Gauss-Legendre obtuvieron aproximaciones muy cercanas al valor exacto.
+- Monte Carlo produjo una aproximación diferente debido a la aleatoriedad del muestreo. Su resultado puede variar en ejecuciones posteriores.
 - La precisión observada depende de la función, el intervalo y los parámetros elegidos.
-
-Los resultados de Simpson adaptativo y Romberg corresponden a las ejecuciones realizadas sobre sus implementaciones en el código fuente; no implican que estén disponibles como importaciones públicas del paquete.
-
+- Los resultados de Simpson adaptativo y Romberg corresponden a sus implementaciones internas y no implican que estén disponibles como importaciones públicas del paquete.
 ## 5. Errores frecuentes y consejos prácticos
 
 | Problema | Causa | Solución |
@@ -403,20 +447,31 @@ Los resultados de Simpson adaptativo y Romberg corresponden a las ejecuciones re
 
 ## 6. Evidencias de ejecución
 
-Para documentar el uso de los métodos, se deben incluir capturas de ejecuciones reales:
+Las siguientes capturas muestran ejecuciones reales de los métodos de integración sobre la función \(f(x)=x^2\), en el intervalo \([0,1]\).
 
-1. `captura-01-trapecio-simpson.png`: ejecución de los métodos del trapecio y Simpson.
-2. `captura-02-romberg-gauss-legendre.png`: ejecución de Romberg y Gauss-Legendre.
-3. `captura-03-monte-carlo.png`: ejecución de integración Monte Carlo.
+### 6.1. Trapecio y métodos de Simpson
 
-Las capturas deben mostrar el código o comando ejecutado y los resultados obtenidos. No deben sustituirse por imágenes ilustrativas ni resultados inventados.
+Se utilizaron 100 subintervalos para Trapecio, Simpson 1/3 y Simpson compuesto, y 99 subintervalos para Simpson 3/8. La captura muestra los resultados obtenidos y la convergencia de cada método.
+
+![Ejecución de los métodos del trapecio y Simpson con sus resultados](./captura-01-trapecio-simpson.png)
+
+### 6.2. Romberg y Gauss-Legendre
+
+Se ejecutó Romberg con `nMax = 10` y tolerancia `1e-8`, y Gauss-Legendre con cuatro puntos. La captura muestra que ambos métodos obtuvieron aproximaciones cercanas a \(1/3\).
+
+![Ejecución de Romberg y Gauss-Legendre con sus resultados](./captura-02-romberg-gauss-legendre.png)
+
+### 6.3. Integración Monte Carlo
+
+Se ejecutó Monte Carlo con 100000 muestras. La captura muestra la aproximación obtenida y el error estándar. Debido al muestreo aleatorio, el resultado puede variar en otras ejecuciones.
+
+![Ejecución de integración Monte Carlo con 100000 muestras y error estándar](./captura-03-monte-carlo.png)
 
 ## 7. Navegación de la documentación
 
-- [Índice general de la documentación](../../indice-general.md)
-- [Documentación técnica de integración numérica](../../integracion-numerica.md)
-- [Documentación de integración Monte Carlo](../../integracion-monte-carlo.md)
-
+- [Índice general de la documentación](../README.md)
+- [Guía de sistemas de ecuaciones lineales](../06-guia-sistemas-de-ecuaciones-lineales/README.md)
+- [Guía de ecuaciones diferenciales ordinarias](../08-guia-ecuaciones-diferenciales-edo/README.md)
 ---
 
 **Fin del capítulo 07.**
