@@ -274,13 +274,13 @@ Resultados esperados para la coordenada \(y\):
 
 ### 5.3. Evidencia de ejecución de Euler
 
-La siguiente captura muestra la ejecución del método de Euler:
+La captura muestra la ejecución del método de Euler para la ecuación y' = -2y, con condición inicial y(0) = 1, tamaño de paso h = 0.2 y tiempo final t = 1. El resultado final obtenido es y(1) = 0.07776.
 
 ![Ejecución del método de Euler](captura-01-euler.png)
 
 ### 5.4. Evidencia de ejecución de RK4
 
-La siguiente captura muestra la ejecución del método Runge-Kutta de cuarto orden:
+La captura muestra la ejecución del método Runge-Kutta de cuarto orden (RK4) para la ecuación y' = -2y, con condición inicial y(0) = 1, tamaño de paso h = 0.2 y tiempo final t = 1. El resultado final obtenido es y(1) = 0.13541601462818179.
 
 ![Ejecución del método Runge-Kutta de cuarto orden](captura-02-rk4.png)
 
@@ -405,11 +405,11 @@ Resultados esperados:
 
 | Método | Aproximación en \(t=1\) | Error absoluto |
 |---|---:|---:|
-| Euler | 3.9926132102 | 0.5560495533 |
+| Euler | 3.1874849202 | 0.2490787367 |
 | RK4 | 3.4365594883 | 0.0000041686 |
 | Solución exacta | 3.4365636569 | 0 |
 
-En este ejemplo, Euler presenta una diferencia mayor respecto a la solución exacta.
+En este ejemplo, Euler obtiene una aproximación de 3.1874849202 y un error absoluto de 0.2490787367 respecto a la solución exacta (3.4365636569).
 
 RK4 obtiene una aproximación mucho más cercana al valor analítico.
 
@@ -432,7 +432,7 @@ La precisión no depende únicamente del método: también influyen el tamaño d
 
 ### 7.1. Evidencia de comparación
 
-La siguiente captura muestra los resultados obtenidos al ejecutar los tres métodos:
+La captura compara los métodos de Euler, Euler mejorado y Runge-Kutta de cuarto orden para la ecuación y' = -2y, con condición inicial y(0) = 1, tamaño de paso h = 0.2 y tiempo final t = 1. Las aproximaciones obtenidas son 0.0777600000, 0.1453933568 y 0.1354160146, respectivamente, con errores absolutos de 0.0575752832, 0.0100580736 y 0.0000807314. La solución exacta indicada es 0.1353352832.
 
 ![Comparación de Euler, Euler mejorado y RK4](captura-03-comparacion.png)
 
