@@ -6,12 +6,25 @@
  */
 
 import { regresionLineal, regresionPolinomial } from './analisis/ajuste_minimos_cuadrados.js';
+import {
+  construirTablaAdelante,
+  construirTablaAtras,
+  generarTablaDiferencias,
+  formatearTabla
+} from './analisis/tabla_diferencias.js';
 
 import {
   diferenciaCentrada,
   diferenciaCentradaSegundaDerivada
 } from './diferencias/diferencia_centrada.js';
-import { diferenciasAdelanteGrado1 } from './diferencias/diferencia_hacia_adelante.js';
+import {
+  diferenciasAdelanteGrado1,
+  derivadaAdelanteOrden2
+} from './diferencias/diferencia_hacia_adelante.js';
+import {
+  diferenciasAtrasGrado1,
+  derivadaAtrasOrden2
+} from './diferencias/diferencia_hacia_atras.js';
 import { derivadaRichardson } from './diferencias/richardson.js';
 
 import { euler } from './edo/euler.js';
@@ -23,6 +36,8 @@ import { derivative } from './integracion/derivative.js';
 import { simpson13 } from './integracion/simpson-13.js';
 import { simpson38 } from './integracion/simpson-38.js';
 import { simpsonCompuesto } from './integracion/simpson_compuesto.js';
+import { simpsonAdaptativo } from './integracion/simpson_adaptativo.js';
+import { romberg } from './integracion/romberg.js';
 import { trapecio } from './integracion/trapecio.js';
 import { puntoMedio } from './integracion/punto_medio.js';
 import { integracionMonteCarlo } from './integracion/monte_carlo.js';
@@ -49,16 +64,21 @@ import { determinanteSarrus } from './matricial/determinante_sarrus.js';
 import {
   normaEuclideana,
   normaInfinita,
-  normaFrobenius
+  normaFrobenius,
+  norma1Matriz,
+  normaInfinitaMatriz
 } from './matricial/norma_matriz.js';
 
 import { calcularNumeroCondicion } from './matricial/numero_condicion.js';
+import { calcularRango } from './matricial/rango.js';
 import {
   sumaMatrices,
   restaMatrices,
   multiplicarMatrices,
   transpuesta,
-  multiplicarEscalar
+  multiplicarEscalar,
+  trazaMatriz,
+  potenciaMatriz
 } from './matricial/algebra_matrices.js';
 
 import { biseccion } from './no-lineales/biseccion.js';
@@ -92,7 +112,11 @@ import {
 /**
  * Re-exporta el método de regresión no lineal por Gauss-Newton.
  */
-import { regresionNoLineal } from './analisis/regresion_no_lineal.js';
+import {
+  regresionNoLineal,
+  ajusteExponencial,
+  ajustePotencial
+} from './analisis/regresion_no_lineal.js';
 
 /**
  * Re-exporta las utilidades de conversión de unidades físicas.
@@ -209,6 +233,8 @@ const integracion = {
   simpson38,
   derivative,
   simpsonCompuesto,
+  simpsonAdaptativo,
+  romberg,
   integracionMonteCarlo,
   puntoMedio,
   gaussLegendre
@@ -227,7 +253,13 @@ const edo = {
 const analisis = {
   regresionLineal,
   regresionPolinomial,
-  regresionNoLineal
+  regresionNoLineal,
+  ajusteExponencial,
+  ajustePotencial,
+  construirTablaAdelante,
+  construirTablaAtras,
+  generarTablaDiferencias,
+  formatearTabla
 };
 
 /** @type {Record<string, Function>} */
@@ -235,6 +267,9 @@ const diferencias = {
   diferenciaCentrada,
   diferenciaCentradaSegundaDerivada,
   diferenciasAdelanteGrado1,
+  derivadaAdelanteOrden2,
+  diferenciasAtrasGrado1,
+  derivadaAtrasOrden2,
   derivadaRichardson
 };
 
@@ -244,11 +279,16 @@ const matricial = {
   normaEuclideana,
   normaInfinita,
   normaFrobenius,
+  norma1Matriz,
+  normaInfinitaMatriz,
   sumaMatrices,
   restaMatrices,
   multiplicarMatrices,
   transpuesta,
   multiplicarEscalar,
+  trazaMatriz,
+  potenciaMatriz,
+  calcularRango,
   calcularNumeroCondicion
 };
 
@@ -390,6 +430,8 @@ export {
   simpson38,
   derivative,
   simpsonCompuesto,
+  simpsonAdaptativo,
+  romberg,
   integracionMonteCarlo,
   puntoMedio,
   gaussLegendre,
@@ -405,11 +447,20 @@ export {
   regresionLineal,
   regresionPolinomial,
   regresionNoLineal,
+  ajusteExponencial,
+  ajustePotencial,
+  construirTablaAdelante,
+  construirTablaAtras,
+  generarTablaDiferencias,
+  formatearTabla,
 
   // diferencias
   diferenciaCentrada,
   diferenciaCentradaSegundaDerivada,
   diferenciasAdelanteGrado1,
+  derivadaAdelanteOrden2,
+  diferenciasAtrasGrado1,
+  derivadaAtrasOrden2,
   derivadaRichardson,
 
   // matricial
@@ -417,11 +468,16 @@ export {
   normaEuclideana,
   normaInfinita,
   normaFrobenius,
+  norma1Matriz,
+  normaInfinitaMatriz,
   sumaMatrices,
   restaMatrices,
   multiplicarMatrices,
   transpuesta,
   multiplicarEscalar,
+  trazaMatriz,
+  potenciaMatriz,
+  calcularRango,
   calcularNumeroCondicion,
 
   // polinomios
