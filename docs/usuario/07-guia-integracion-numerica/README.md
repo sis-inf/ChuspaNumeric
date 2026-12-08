@@ -60,7 +60,7 @@ Es importante respetar estas condiciones:
 
 No todos los métodos reciben los parámetros de la misma manera. Es importante respetar la forma de llamada indicada en cada ejemplo.
 
-**Nota sobre la disponibilidad:** los métodos de Romberg y Simpson adaptativo tienen implementaciones en el código fuente del proyecto, pero actualmente no forman parte de las exportaciones públicas de `chuspanumeric`. Por ello, se explican sus características, pero no se presentan como métodos importables desde el paquete.
+**Nota sobre la disponibilidad:** Romberg y Simpson adaptativo forman parte de las exportaciones públicas de `src/index.js` en la rama `dev`. Desde la raíz del repositorio pueden importarse mediante `import { romberg, simpsonAdaptativo } from './src/index.js'`. Su disponibilidad en el paquete publicado en npm depende de que se publique una versión que incluya estas exportaciones.
 
 ## 3. Métodos de integración numérica
 
@@ -190,7 +190,7 @@ La implementación recibe opciones como:
 - `tolerancia`: precisión solicitada.
 - `profundidadMaxima`: límite de subdivisiones.
 
-**Disponibilidad:** este método no está exportado actualmente desde la API pública del paquete. No debe importarse mediante `import { simpsonAdaptativo } from 'chuspanumeric'` hasta que se incorpore esa exportación.
+**Disponibilidad:** este método está exportado desde la API pública de `src/index.js` en la rama `dev`. Desde la raíz del repositorio puede importarse mediante `import { simpsonAdaptativo } from './src/index.js'`. Para utilizarlo desde el paquete npm, se necesita una versión publicada que incluya esta exportación.
 
 ### 3.6. Método del punto medio
 
@@ -227,7 +227,7 @@ Permite mejorar la precisión utilizando una tabla de aproximaciones.
 
 La implementación utiliza opciones como `f`, `a`, `b`, `nMax` y `tolerancia`.
 
-**Disponibilidad:** este método no está exportado actualmente desde la API pública del paquete. No debe importarse mediante `import { romberg } from 'chuspanumeric'` hasta que se incorpore esa exportación.
+**Disponibilidad:** este método está exportado desde la API pública de `src/index.js` en la rama `dev`. Desde la raíz del repositorio puede importarse mediante `import { romberg } from './src/index.js'`. Para utilizarlo desde el paquete npm, se necesita una versión publicada que incluya esta exportación.
 
 ### 3.8. Método de Gauss-Legendre
 
@@ -366,9 +366,8 @@ import { trapecio } from './src/integracion/trapecio.js';
 import { simpson13 } from './src/integracion/simpson-13.js';
 import { simpson38 } from './src/integracion/simpson-38.js';
 import { simpsonCompuesto } from './src/integracion/simpson_compuesto.js';
-import { simpsonAdaptativo } from './src/integracion/simpson_adaptativo.js';
+import { simpsonAdaptativo, romberg } from './src/index.js';
 import { puntoMedio } from './src/integracion/punto_medio.js';
-import { romberg } from './src/integracion/romberg.js';
 import gaussLegendre from './src/integracion/gauss_legendre.js';
 import { integracionMonteCarlo } from './src/integracion/monte_carlo.js';
 
@@ -399,7 +398,7 @@ Ejecuta el ejemplo desde la raíz del repositorio:
 node ejemplo-integracion-comparacion.mjs
 ```
 
-Los métodos se importan directamente desde sus archivos internos para documentar las implementaciones utilizadas. Esto no significa que todos estén disponibles desde la API pública del paquete.
+En este ejemplo, Simpson adaptativo y Romberg se importan desde la API pública de `src/index.js`. Los demás métodos se importan directamente desde sus archivos internos para documentar las implementaciones utilizadas.
 
 #### Parámetros y resultados observados
 
@@ -423,7 +422,8 @@ Los resultados corresponden a ejecuciones reales con \(f(x)=x^2\), \(a=0\) y \(b
 - Simpson, Romberg y Gauss-Legendre obtuvieron aproximaciones muy cercanas al valor exacto.
 - Monte Carlo produjo una aproximación diferente debido a la aleatoriedad del muestreo. Su resultado puede variar en ejecuciones posteriores.
 - La precisión observada depende de la función, el intervalo y los parámetros elegidos.
-- Los resultados de Simpson adaptativo y Romberg corresponden a sus implementaciones internas y no implican que estén disponibles como importaciones públicas del paquete.
+- Simpson adaptativo y Romberg también están disponibles mediante las exportaciones públicas de `src/index.js` en la rama `dev`.
+
 ## 5. Errores frecuentes y consejos prácticos
 
 | Problema | Causa | Solución |
@@ -434,7 +434,7 @@ Los resultados corresponden a ejecuciones reales con \(f(x)=x^2\), \(a=0\) y \(b
 | La función no devuelve un resultado válido | La función evaluada produce valores no numéricos | Verificar la expresión y sus parámetros |
 | Monte Carlo produce resultados diferentes | Utiliza muestras aleatorias | Aumentar la cantidad de muestras y considerar el error estándar |
 | Un método adaptativo no converge | Puede alcanzar la profundidad máxima | Revisar la tolerancia y la profundidad permitida |
-| No se puede importar Romberg o Simpson adaptativo | No están exportados desde la API pública | Consultar la disponibilidad de esos métodos antes de utilizarlos desde el paquete |
+| No se puede importar Romberg o Simpson adaptativo | Se utiliza una versión del paquete que todavía no incluye esas exportaciones o una ruta de importación incorrecta | Verificar las exportaciones disponibles en `src/index.js` y utilizar una versión publicada que las incluya |
 
 ### Recomendaciones prácticas
 
@@ -472,6 +472,7 @@ Se ejecutó Monte Carlo con 100000 muestras. La captura muestra la aproximación
 - [Índice general de la documentación](../README.md)
 - [Guía de sistemas de ecuaciones lineales](../06-guia-sistemas-de-ecuaciones-lineales/README.md)
 - [Guía de ecuaciones diferenciales ordinarias](../08-guia-ecuaciones-diferenciales-edo/README.md)
+
 ---
 
 **Fin del capítulo 07.**
