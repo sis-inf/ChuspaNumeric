@@ -213,21 +213,21 @@ El resultado debe ser aproximadamente `2`.
 
 **Enunciado para el participante**
 
-Utiliza el panel de comparación para comparar los métodos Bisección y Secante aplicados a la función:
+Utiliza el panel «Comparación lado a lado» para comparar los métodos Bisección y Falsa posición aplicados a la función:
 
 \[
 f(x)=x^3-x-2
 \]
 
-Utiliza los valores `1` y `2`, una tolerancia de `0.0001` y un máximo de `50` iteraciones. Ejecuta la comparación e identifica los resultados de ambos métodos.
+Utiliza el intervalo `[1, 2]`, una tolerancia de `0.0001` y un máximo de `50` iteraciones. Ejecuta la comparación e identifica los resultados de ambos métodos.
 
 **Configuración esperada para el observador**
 
 - Método A: Bisección.
-- Método B: Secante.
+- Método B: Falsa posición.
 - `f(x)`: `x^3 - x - 2`.
-- `a / x0`: `1`.
-- `b / x1`: `2`.
+- Extremo inferior (`a`): `1`.
+- Extremo superior (`b`): `2`.
 - Tolerancia: `0.0001`.
 - Máx. iteraciones: `50`.
 
@@ -245,8 +245,9 @@ El participante debe poder localizar, según lo que muestre la interfaz:
 **Criterios de éxito**
 
 - Localiza el panel de comparación.
-- Selecciona dos métodos distintos.
-- Introduce los parámetros.
+- Identifica Bisección y Falsa posición como los métodos disponibles.
+- Selecciona ambos métodos.
+- Introduce correctamente la función y los parámetros.
 - Ejecuta la comparación.
 - Localiza los resultados y distingue la información de ambos métodos.
 
