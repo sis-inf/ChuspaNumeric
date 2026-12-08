@@ -309,33 +309,29 @@ function regresionLogistica({
 
   const predecir = crearPredictor(modelo.pesos, modelo.sesgo);
 
-  return {
-    ...crearResultado({
-      resultado: {
-        pesos: modelo.pesos,
-        sesgo: modelo.sesgo,
+  return crearResultado({
+    resultado: {
+      pesos: modelo.pesos,
+      sesgo: modelo.sesgo,
+      predecir,
+    },
+    iteraciones: modelo.iteraciones,
+    convergio: modelo.convergio,
+    mensaje: modelo.convergio
+      ? 'Regresión logística completada: se alcanzó la tolerancia.'
+      : 'Regresión logística finalizada: se alcanzó el máximo de iteraciones.',
+    meta: {
+      metodo: 'regresion-logistica',
+      parametros: {
+        n: X.length,
+        cantidadCaracteristicas,
+        tasaAprendizaje,
+        maxIter,
+        tolerancia,
       },
-      iteraciones: modelo.iteraciones,
-      convergio: modelo.convergio,
-      mensaje: modelo.convergio
-        ? 'Regresión logística completada: se alcanzó la tolerancia.'
-        : 'Regresión logística finalizada: se alcanzó el máximo de iteraciones.',
-      meta: {
-        metodo: 'regresion-logistica',
-        parametros: {
-          n: X.length,
-          cantidadCaracteristicas,
-          tasaAprendizaje,
-          maxIter,
-          tolerancia,
-        },
-        tiempo_ms: performance.now() - inicio,
-      },
-    }),
-    pesos: modelo.pesos,
-    sesgo: modelo.sesgo,
-    predecir,
-  };
+      tiempo_ms: performance.now() - inicio,
+    },
+  });
 }
 
 export { sigmoide, regresionLogistica };
