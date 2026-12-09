@@ -1,4 +1,4 @@
-# Capítulo 01 — Instalación e inicio rápido
+# Capítulo 01 – Instalación e inicio rápido
 
 ## 1. Propósito y qué aprenderás en este capítulo
 
@@ -6,17 +6,19 @@ Este capítulo te guía paso a paso para preparar **ChuspaNumeric** en tu equipo
 
 Al finalizar esta guía sabrás:
 * Verificar que tu entorno cumple con los requisitos mínimos (`Node.js 16+` y `npm`).
-* Clonar el repositorio, instalar sus dependencias y compilar los *bundles* oficiales (`cjs` y `esm`).
-* Importar funciones de **ChuspaNumeric**, interpretar su estructura de respuesta (`resultado`, `convergio`, `iteraciones`, `error`, `mensaje` y `meta`) y resolver los errores iniciales más comunes.
+* Instalar dependencias (`npm install`) y compilar los *bundles* oficiales (`npm run build`, generando `dist/chuspanumeric.cjs`, `dist/chuspanumeric.esm.js` y `dist/chuspanumeric.umd.js`).
+* Ejecutar dos ejemplos completos en ESM con datos y resultados reales (`biseccion` y `gauss`), interpretando su estructura de respuesta (`resultado`, `convergio`, `iteraciones`, `error`, `mensaje` y `meta`).
+* Diagnosticar y resolver los errores iniciales más comunes mediante la tabla de errores frecuentes.
 
 ---
 
-## 2. Explicación detallada paso a paso
+## 2. Instalación, compilación y verificación local
 
-### Paso 1: Verificar los requisitos previos (`Node.js 16+` y `npm`)
-Antes de comenzar, asegúrate de tener instalado **Node.js en versión 16 o superior** junto con **npm**. Abre tu terminal (Git Bash, PowerShell o terminal de macOS/Linux) y ejecuta:
+### Paso 1: Verificar requisitos previos (`Node.js` y `npm`)
+Abre tu terminal (Git Bash, PowerShell o terminal de macOS/Linux) y verifica las versiones instaladas:
 
 ```bash
+node -v && npm -v
 node -v
 npm -v
 ![alt text](docs-01-inicio-rapido-instalacion-captura-01.png)
