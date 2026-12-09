@@ -19,11 +19,3 @@ Abre tu terminal (Git Bash, PowerShell o terminal de macOS/Linux) y verifica las
 
 ```bash
 node -v && npm -v
-node -v
-npm -v
-![alt text](docs-01-inicio-rapido-instalacion-captura-01.png)
- comprobación node -v/npm -v
-![alt text](docs-01-inicio-rapido-intalacion-captura-02-1.png)
-salida de npm run build
-![alt text](docs-01-inicio-rapido-intalacion-captura-03.png)
-ejecución exitosa del primer ejemplo en consola
