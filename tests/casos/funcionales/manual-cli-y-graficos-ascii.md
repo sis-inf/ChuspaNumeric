@@ -105,7 +105,7 @@ Antes de ejecutar los casos:
 - **Entrada:**
 
   ```bash
-  node src/cli/trazo-cli.js biseccion --f "x^2 - 4" --a 0 --b 3 --tol 0.0001
+  node src/cli/trazo-cli.js biseccion --f "x^2 - 4" --a 0 --b 3 --tolerancia 0.0001
   ```
 
 - **Pasos:**
@@ -166,7 +166,7 @@ Antes de ejecutar los casos:
 - **Entrada:**
 
   ```bash
-  node src/cli/trazo-cli.js newtonRaphson --f "x^2 - 4" --df "2*x" --x0 3 --tol 0.0001
+  node src/cli/trazo-cli.js newtonRaphson --f "x^2 - 4" --df "2*x" --x0 3 --tolerancia 0.0001
   ```
 
 - **Pasos:**
@@ -206,7 +206,7 @@ Antes de ejecutar los casos:
 - **Entrada:**
 
   ```bash
-  node src/cli/trazo-cli.js biseccion --f "x^2 - 4" --a 0 --b 3 --tol 0.0001 --grafico
+  node src/cli/trazo-cli.js biseccion --f "x^2 - 4" --a 0 --b 3 --tolerancia 0.0001 --grafico
   ```
 
 - **Pasos:**
@@ -264,31 +264,28 @@ Antes de ejecutar los casos:
 
 ### NUM-CLI-11 — Comprobar la entrada bin declarada en package.json
 
-- **Tipo:** Válido
-- **Escenario:** Verificar que el ejecutable `chuspanumeric` esté correctamente declarado.
+- **Tipo:** Borde
+- **Escenario:** Verificar que la entrada del ejecutable `chuspanumeric` coincida con un archivo existente.
 - **Entrada y comprobación:**
 
   Revisar en `package.json` la propiedad:
 
   ```json
   "bin": {
-    "chuspanumeric": "./src/cli/trazo-cli.js"
+    "chuspanumeric": "./src/cli/chuspanumeric-cli.js"
   }
   ```
 
 - **Pasos:**
   1. Abrir `package.json`.
-  2. Comprobar que exista la propiedad `bin`.
-  3. Verificar el nombre del ejecutable y su ruta.
-  4. Si el entorno lo permite, enlazar el paquete localmente mediante `npm link`.
-  5. Ejecutar `chuspanumeric --help`.
-  6. Si se realizó el enlace, ejecutar `npm unlink -g chuspanumeric` al finalizar.
+  2. Comprobar el nombre y la ruta declarada para el ejecutable.
+  3. Verificar si el archivo indicado existe en el repositorio.
+  4. Registrar el resultado de la comprobación.
 
 - **Resultado esperado:**
-  - El nombre del ejecutable es `chuspanumeric`.
-  - La ruta apunta a `./src/cli/trazo-cli.js`.
-  - Si se ejecuta el bin enlazado, se muestra la ayuda de la CLI.
-  - No se modifica el código fuente del proyecto.
+  - Se identifica la ruta declarada en `package.json`.
+  - Si el archivo no existe, se registra como fallo de configuración del entrypoint.
+  - No se modifica el código fuente ni `package.json`, porque el alcance de este plan es únicamente documental.
 
 ### NUM-CLI-12 — Comprobar la verificación de versión al iniciar
 
