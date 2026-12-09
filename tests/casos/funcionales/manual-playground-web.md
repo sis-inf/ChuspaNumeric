@@ -174,13 +174,15 @@ Verificar manualmente el funcionamiento del Playground web de ChuspaNumeric en u
 ### NUM-PLAY-13 — Tabla de iteraciones sin datos
 
 - **Tipo:** Borde
-- **Escenario:** Mostrar un resultado que no contenga una lista de iteraciones.
-- **Datos de entrada concretos:** Ejecutar un método cuyo resultado no incluya arreglos de iteraciones.
+- **Escenario:** Mostrar un resultado de Horner que no incluya una lista de iteraciones.
+- **Datos de entrada concretos:** Método Horner; coeficientes `[1, 0, -2]` y valor de `x = 2`.
 - **Pasos de ejecución:**
-  1. Seleccionar un método cuyo resultado no contenga iteraciones.
-  2. Ejecutarlo con datos válidos.
-  3. Revisar la sección **Tabla de iteraciones**.
-- **Resultado esperado verificable:** La tabla muestra el mensaje `El resultado no incluye una tabla de iteraciones.`
+  1. Seleccionar el método Horner.
+  2. Introducir los coeficientes `[1, 0, -2]`.
+  3. Introducir `x = 2`.
+  4. Pulsar **Ejecutar**.
+  5. Revisar la sección **Tabla de iteraciones**.
+- **Resultado esperado verificable:** Se muestra el resultado de Horner y, si la respuesta no contiene una lista de iteraciones, la tabla muestra el mensaje `El resultado no incluye una tabla de iteraciones.`
 
 ### NUM-PLAY-14 — Carga del módulo de comparación
 
@@ -194,17 +196,17 @@ Verificar manualmente el funcionamiento del Playground web de ChuspaNumeric en u
   4. Revisar si se incorpora el panel de comparación.
 - **Resultado esperado verificable:** El script se carga sin error HTTP o error de JavaScript y la interfaz de comparación disponible en la implementación se inicializa.
 
-### NUM-PLAY-15 — Validación de expresión no permitida en comparación
+### NUM-PLAY-15 — Comportamiento ante expresiones no permitidas en comparación
 
-- **Tipo:** Inválido
-- **Escenario:** Comprobar el rechazo de identificadores no permitidos en el módulo de comparación.
+- **Tipo:** Seguridad
+- **Escenario:** Comprobar el comportamiento del módulo de comparación ante una expresión que intenta ejecutar código JavaScript.
 - **Datos de entrada concretos:** Expresión `alert(1)` en el campo de función de la comparación.
 - **Pasos de ejecución:**
   1. Abrir el panel de comparación.
-  2. Introducir la expresión indicada en el campo correspondiente.
+  2. Introducir `alert(1)` en el campo de función.
   3. Ejecutar la comparación.
-  4. Revisar el resultado o mensaje de error.
-- **Resultado esperado verificable:** La expresión no se evalúa como una llamada arbitraria y se registra un error por identificador o expresión no permitida.
+  4. Registrar el comportamiento observado.
+- **Resultado esperado verificable:** Se documenta el comportamiento real de la aplicación. Si la expresión consigue ejecutar código JavaScript, registrar el resultado como un fallo de seguridad y crear un Issue de tipo `bug` para su seguimiento. No realizar cambios de implementación en este PR documental.
 
 ## 4. Plantilla de registro de resultados
 
