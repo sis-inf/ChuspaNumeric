@@ -48,12 +48,18 @@ Este documento registra la auditoría formal de licencias de las dependencias de
 
 ---
 
-## 6. Comando de verificación de licencias
+## 6. Comando de verificación de licencias y auditoría de seguridad
 
-Para auditar las licencias instaladas en `node_modules` de forma local (verificando tanto paquetes de producción como de desarrollo), puedes ejecutar en la raíz del repositorio:
+Para separar la **auditoría de vulnerabilidades** (`npm audit`) de la **comprobación de licencias declaradas en `package.json`** (tanto en `dependencies` como en `devDependencies`), puedes ejecutar en la raíz del repositorio:
+
+1. **Auditoría de vulnerabilidades en dependencias de runtime** (comprueba vulnerabilidades conocidas, no licencias):
 
 ```bash
 npm audit --omit=dev
+```
+2. **Comprobación de licencias declaradas en `package.json`** (revisa los paquetes declarados en `dependencies` y `devDependencies` y sus licencias instaladas en `node_modules`):
+
+```bash
 node -e '
 const fs = require("fs");
 const path = require("path");
@@ -75,3 +81,4 @@ for (const [group, deps] of groups) {
   }
 }
 '
+```
