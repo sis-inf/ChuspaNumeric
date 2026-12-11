@@ -135,17 +135,19 @@ Validar de forma manual el comportamiento real, exactitud numérica y manejo de 
   2. Verificar la cercanía al valor analítico `1.0`.
 * **Resultado esperado:** `convergio: true`, `yFinal` es `0.9999988038679172` y error absoluto de `1.1961320828003712e-6` ($\approx 1.20 \times 10^{-6}$).
 
-### NUM-EDO-06 — Ejecución desde la CLI (`node src/cli/trazo-cli.js`) y verificación en Playground web (`playground/index.html`)
+### NUM-EDO-06 — Verificación de disponibilidad EDO en la CLI (`node src/cli/trazo-cli.js --help`) y ejecución en Playground web (`playground/index.html`)
 * **Tipo:** Válido
-* **Escenario:** Confirmar la disponibilidad y ejecución funcional de los métodos EDO tanto por línea de comandos como en el Playground web verificando el bundle en `dist/`.
+* **Escenario:** Comprobar si la CLI (`src/cli/trazo-cli.js`) expone comandos o métodos para EDO mediante `--help`, y validar la resolución interactiva de `dy/dx = y` en el Playground web (`playground/index.html`) verificando el estado del bundle en `dist/`.
 * **Datos de entrada:**
-  * Comando CLI: `node src/cli/trazo-cli.js --help` (y ejecución del subcomando/método EDO disponible en la CLI).
-  * Recurso web: `playground/index.html` y carpeta `dist/`.
+  * Comando CLI: `node src/cli/trazo-cli.js --help`
+  * Recurso web: `playground/index.html` y carpeta `dist/` con `f(x, y) = y`, `x0 = 0`, `y0 = 1`, `xFinal = 1`, `h = 0.1`.
 * **Pasos de ejecución:**
-  1. Comprobar el estado del bundle en `dist/` ejecutando `ls dist` (o `dir dist` en Windows); si está vacío, ejecutar `npm run build`.
-  2. Ejecutar `node src/cli/trazo-cli.js --help` para verificar los comandos EDO soportados y probar la resolución de `dy/dx = y` desde la CLI.
+  1. Ejecutar `node src/cli/trazo-cli.js --help` desde la raíz del proyecto e inspeccionar los métodos listados en la ayuda de la CLI.
+  2. Comprobar el estado del bundle en `dist/` ejecutando `ls dist` (o `dir dist` en Windows); si no existe, generar con `npm run build`.
   3. Servir la raíz del repositorio (`npx serve .`) y abrir `playground/index.html` en un navegador moderno, seleccionando la categoría de **Ecuaciones Diferenciales (EDO)** con `f(x, y) = y`, `x0 = 0`, `y0 = 1`, `xFinal = 1`, `h = 0.1`.
-* **Resultado esperado:** El bundle en `dist/` carga sin errores en consola del navegador, la CLI responde sin fallos de módulos y el Playground muestra la tabla de puntos y el valor final aproximado `2.71828...`.
+* **Resultado esperado:**
+  * **En CLI (`node src/cli/trazo-cli.js --help`):** La salida actual solo lista Bisección y Newton-Raphson (no incluye métodos EDO). Al ejecutar la prueba manual, registrar esta ausencia de soporte EDO en CLI como **Falla** o **Bloqueado** en la plantilla de resultados (sin intentar ejecutar un subcomando EDO inexistente).
+  * **En Playground web:** El bundle en `dist/` carga sin errores en consola del navegador y la interfaz muestra la tabla de puntos con el valor final aproximado `2.71828...`.
 
 ### NUM-EDO-07 — Paso único donde $h = x_{\text{Final}} - x_0$ (Caso borde)
 * **Tipo:** Borde
@@ -265,3 +267,4 @@ Copiar esta tabla vacía en `tests/reportes/ejecucion-manual-edo.md` para docume
 | NUM-EDO-09 | | | | |
 | NUM-EDO-10 | | | | |
 | NUM-EDO-11 | | | | |
+
