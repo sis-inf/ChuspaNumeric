@@ -1,0 +1,1 @@
+ErrorParametros: El array de coeficientes no puede estar vacío

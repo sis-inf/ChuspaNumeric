@@ -1,0 +1,1 @@
+ErrorParametros: x0 y x1 no pueden ser iguales
