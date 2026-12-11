@@ -198,7 +198,7 @@ Verificar manualmente el funcionamiento del Playground web de ChuspaNumeric en u
 
 ### NUM-PLAY-15 — Comportamiento ante expresiones no permitidas en comparación
 
-- **Tipo:** Seguridad
+- **Tipo:** Inválido
 - **Escenario:** Comprobar el comportamiento del módulo de comparación ante una expresión que intenta ejecutar código JavaScript.
 - **Datos de entrada concretos:** Expresión `alert(1)` en el campo de función de la comparación.
 - **Pasos de ejecución:**
