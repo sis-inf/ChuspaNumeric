@@ -1,4 +1,4 @@
-\# Capítulo 02. Manual del Playground web
+# Capítulo 02. Manual del Playground web
 
 
 
