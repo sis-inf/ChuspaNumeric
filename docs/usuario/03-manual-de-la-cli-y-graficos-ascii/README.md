@@ -684,44 +684,12 @@ Error: El parámetro --a debe ser un número válido.
 
 ## 5. Navegación y documentación relacionada
 
-
-
 Esta guía forma parte de la documentación de usuario de ChuspaNumeric.
 
-
-
-- [README principal del proyecto](../../../README.md)
-
-- [Guía de integración numérica](../07-guia-integracion-numerica/README.md)
-
-- [Guía de ecuaciones diferenciales ordinarias](../08-guia-ecuaciones-diferenciales-edo/README.md)
-
-- [Guía de álgebra matricial y vectores](../10-guia-algebra-matricial-y-vectores/README.md)
-
-
-
-### Capítulos relacionados pendientes de integración
-
-
-
-Los siguientes destinos forman parte de la navegación prevista de la documentación, pero no están presentes en la rama `dev` utilizada para elaborar esta guía:
-
-
-
-- Capítulo 02: Manual del Playground web (`02-manual-del-playground-web/README.md`).
-
-- Capítulo 04: pendiente de identificar e integrar su ruta definitiva.
-
-- Índice general de documentación de usuario (`docs/usuario/README.md`).
-
-
-
-Cuando esos documentos se integren en la rama correspondiente, podrán incorporarse sus enlaces relativos definitivos.
-
-
+- [Índice de documentación de usuario](../README.md)
+- [Capítulo anterior: Manual del Playground web](../02-manual-del-playground-web/README.md)
+- [Capítulo siguiente: Entendiendo el resultado y errores](../04-entendiendo-el-resultado-y-errores/README.md)
 
 ---
-
-
 
 **Fin del manual de la CLI y gráficos ASCII de ChuspaNumeric.**
