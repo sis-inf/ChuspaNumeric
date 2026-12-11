@@ -1,0 +1,1 @@
+ErrorParametros: ChuspaNumeric.lagrange: puntos[1] y puntos[2] tienen el mismo valor de xi (1).

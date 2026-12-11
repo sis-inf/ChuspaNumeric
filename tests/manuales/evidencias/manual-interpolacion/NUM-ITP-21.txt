@@ -1,0 +1,1 @@
+ErrorParametros: El valor x (3) a evaluar está fuera del rango de los puntos [0, 2].
