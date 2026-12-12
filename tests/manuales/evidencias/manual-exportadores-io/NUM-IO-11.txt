@@ -1,0 +1,13 @@
+$ node --input-type=module -e 'import { exportarCSVArchivo } from "./src/io/exportar_csv.js"; import { exportarJSONArchivo } from "./src/io/exportar_json.js"; exportarCSVArchivo([{ x: 1, y: 2 }], "/tmp/num-io.csv", { separador: ";" }); exportarJSONArchivo(2, { metodo: "biseccion" }, "/tmp/num-io.json");'
+
+$ cat /tmp/num-io.csv
+x;y
+1;2
+$ cat /tmp/num-io.json
+{
+  "timestamp": "2026-12-12T01:07:56.762Z",
+  "metodo": "biseccion",
+  "parametros": {},
+  "resultado": 2,
+  "iteraciones": null
+}

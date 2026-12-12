@@ -1,0 +1,6 @@
+$ node --input-type=module -e 'import { exportarMarkdown } from "./src/io/exportar_markdown.js"; const l = exportarMarkdown({ resultado: 2, iteraciones: [{ n: 1, x: 1.5 }] }).split("\n"); console.log(l.includes("| 1.000000 | 1.500000 |")); console.log(l.includes("2.0000000000"));'
+true
+true
+
+$ node --input-type=module -e 'import { formatearTablaIteraciones } from "./src/utils/tabla_resultado.js"; console.log(JSON.stringify(formatearTablaIteraciones([{ n: 1, x: 1.5 }], { anchoColumna: 8, precision: 2 })));'
+"n        x       \n    1.00     1.50"

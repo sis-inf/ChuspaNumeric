@@ -1,0 +1,3 @@
+$ node --input-type=module -e 'import { exportarCSVArchivo } from "./src/io/exportar_csv.js"; import { exportarJSONArchivo } from "./src/io/exportar_json.js"; try { exportarCSVArchivo([{ x: 1 }], ""); } catch (e) { console.log(e.message); } try { exportarJSONArchivo(2, {}, ""); } catch (e) { console.log(e.message); }'
+La ruta del archivo CSV debe ser una cadena no vacía
+La ruta del archivo JSON debe ser una cadena no vacía
