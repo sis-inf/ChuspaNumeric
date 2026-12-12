@@ -1,0 +1,54 @@
+NUM-CLI-06 — Ejecutar Newton-Raphson con parámetros válidos
+Fecha: 2026-12-11 23:20:06 -0400
+Sistema operativo: Windows 11 Pro 10.0.26300 (AMD64), Git Bash
+Node.js: v22.23.2
+npm: 10.9.8
+Commit probado: 443825b4bcddd5be10de3754f06626656d6d86b6
+
+$ node src/cli/trazo-cli.js newtonRaphson --f "x^2 - 4" --df "2*x" --x0 3 --tolerancia 0.0001
+{
+  "resultado": 2.000000000026214,
+  "iteraciones": [
+    {
+      "n": 1,
+      "x": 3,
+      "fx": 5,
+      "dfx": 6,
+      "error": 0.8333333333333335
+    },
+    {
+      "n": 2,
+      "x": 2.1666666666666665,
+      "fx": 0.6944444444444438,
+      "dfx": 4.333333333333333,
+      "error": 0.16025641025641013
+    },
+    {
+      "n": 3,
+      "x": 2.0064102564102564,
+      "fx": 0.02568211702827039,
+      "dfx": 4.012820512820513,
+      "error": 0.006400016384041862
+    },
+    {
+      "n": 4,
+      "x": 2.0000102400262145,
+      "fx": 0.000040960209716445206,
+      "dfx": 4.000020480052429,
+      "error": 0.000010240000000383276
+    }
+  ],
+  "convergio": true,
+  "mensaje": "Método convergió correctamente.",
+  "meta": {
+    "metodo": "newton-raphson",
+    "parametros": {
+      "x0": 3,
+      "tolerancia": 0.0001,
+      "maxIter": 100,
+      "timeoutMs": null
+    },
+    "tiempo_ms": 0.6940999999997075
+  }
+}
+[código de salida: 0]

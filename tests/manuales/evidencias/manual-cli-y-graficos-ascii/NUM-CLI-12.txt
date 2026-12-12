@@ -1,0 +1,102 @@
+NUM-CLI-12 — Comprobar la verificación de versión al iniciar
+Fecha: 2026-12-11 23:20:29 -0400
+Sistema operativo: Windows 11 Pro 10.0.26300 (AMD64), Git Bash
+Node.js: v22.23.2
+npm: 10.9.8
+Commit probado: 443825b4bcddd5be10de3754f06626656d6d86b6
+
+$ curl -s -o /dev/null -w 'HTTP %{http_code}\n' https://registry.npmjs.org/chuspanumeric/latest
+HTTP 404
+[código de salida: 0]
+
+$ node src/cli/trazo-cli.js --help
+
+ChuspaNumeric CLI
+---------
+
+Uso:
+  chuspanumeric <metodo> [opciones]
+
+Métodos disponibles:
+  biseccion
+  newtonRaphson
+
+Opciones generales:
+  --help          Muestra esta ayuda
+  --grafico       Muestra un gráfico ASCII del error por iteración
+
+Opciones para biseccion:
+  --f             Función, ejemplo: "x^2-4"
+  --a             Extremo izquierdo
+  --b             Extremo derecho
+  --tol           Tolerancia opcional (también --tolerancia)
+  --maxIter       Máximo de iteraciones opcional
+
+Ejemplo:
+  chuspanumeric biseccion --f "x^2-4" --a 0 --b 3 --tol 0.0001
+
+Opciones para newtonRaphson:
+  --f             Función, ejemplo: "x^2-4"
+  --df            Derivada, ejemplo: "2*x"
+  --x0            Valor inicial
+  --tol           Tolerancia opcional (también --tolerancia)
+  --maxIter       Máximo de iteraciones opcional
+
+Ejemplo:
+  chuspanumeric newtonRaphson --f "x^2-4" --df "2*x" --x0 3 --tol 0.0001
+
+[código de salida: 0]
+
+$ NODE_DEBUG=fetch node src/cli/trazo-cli.js --help 2>&1 | grep -i 'FETCH'
+FETCH 8840: connecting to registry.npmjs.org using https:undefined
+FETCH 8840: connected to registry.npmjs.org using https:h1
+FETCH 8840: sending request to GET https://registry.npmjs.org//chuspanumeric/latest
+FETCH 8840: received response to GET https://registry.npmjs.org//chuspanumeric/latest - HTTP 404
+FETCH 8840: trailers received from GET https://registry.npmjs.org//chuspanumeric/latest
+[código de salida: 0]
+
+$ NODE_USE_ENV_PROXY=1 HTTPS_PROXY=http://127.0.0.1:9 node -e "fetch('https://registry.npmjs.org/chuspanumeric/latest').then(r => console.log('HTTP', r.status), e => console.log('Error de red:', e.cause?.code ?? e.message))"
+(node:1916) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Error de red: ECONNREFUSED
+[código de salida: 0]
+
+$ NODE_USE_ENV_PROXY=1 HTTPS_PROXY=http://127.0.0.1:9 node src/cli/trazo-cli.js --help
+(node:4220) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ChuspaNumeric CLI
+---------
+
+Uso:
+  chuspanumeric <metodo> [opciones]
+
+Métodos disponibles:
+  biseccion
+  newtonRaphson
+
+Opciones generales:
+  --help          Muestra esta ayuda
+  --grafico       Muestra un gráfico ASCII del error por iteración
+
+Opciones para biseccion:
+  --f             Función, ejemplo: "x^2-4"
+  --a             Extremo izquierdo
+  --b             Extremo derecho
+  --tol           Tolerancia opcional (también --tolerancia)
+  --maxIter       Máximo de iteraciones opcional
+
+Ejemplo:
+  chuspanumeric biseccion --f "x^2-4" --a 0 --b 3 --tol 0.0001
+
+Opciones para newtonRaphson:
+  --f             Función, ejemplo: "x^2-4"
+  --df            Derivada, ejemplo: "2*x"
+  --x0            Valor inicial
+  --tol           Tolerancia opcional (también --tolerancia)
+  --maxIter       Máximo de iteraciones opcional
+
+Ejemplo:
+  chuspanumeric newtonRaphson --f "x^2-4" --df "2*x" --x0 3 --tol 0.0001
+
+[código de salida: 0]
