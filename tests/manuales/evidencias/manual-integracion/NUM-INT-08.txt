@@ -1,0 +1,4 @@
+puntoMedio({ f: cuadrado, a: 0, b: 1, n: 10 })
+=> {"resultado":0.3325,"convergio":true}
+puntoMedio({ f: cuadrado, a: 0, b: 1, n: 100 })
+=> {"resultado":0.33332500000000004,"convergio":true}

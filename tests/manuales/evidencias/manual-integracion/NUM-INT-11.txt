@@ -1,0 +1,8 @@
+simpson13({ f: cuadrado, a: 1, b: 0, n: 10 })
+=> ErrorParametros | Intervalo inválido. ChuspaNumeric: el límite inferior 'a' (1) debe ser estrictamente menor que 'b' (0).
+simpson38({ f: cuadrado, a: 1, b: 0, n: 9 })
+=> ErrorParametros | ChuspaNumeric: el límite inferior 'a' (1) debe ser estrictamente menor que 'b' (0).
+romberg({ f: cuadrado, a: 1, b: 0 })
+=> ErrorParametros | ChuspaNumeric.romberg: el intervalo es inválido, se requiere a < b (se recibió a = 1, b = 0).
+integracionMonteCarlo(cuadrado, 1, 0, 1000)
+=> ErrorParametros | ChuspaNumeric.integracionMonteCarlo: El límite inferior debe ser menor que el superior. Se recibió: a=1, b=0.

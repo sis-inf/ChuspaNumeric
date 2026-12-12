@@ -1,0 +1,4 @@
+simpson13({ f: Math.sin, a: 0, b: Math.PI, n: 10 })
+=> {"resultado":2.0001095173150043,"convergio":true}
+simpson13({ f: Math.sin, a: 0, b: Math.PI, n: 100 })
+=> {"resultado":2.0000000108245044,"convergio":true}

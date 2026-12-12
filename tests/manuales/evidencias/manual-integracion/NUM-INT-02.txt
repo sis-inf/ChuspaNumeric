@@ -1,0 +1,6 @@
+trapecio({ f: cuadrado, a: 0, b: 1, n: 10 })
+=> {"resultado":0.3350000000000001,"convergio":true}
+trapecio({ f: cuadrado, a: 0, b: 1, n: 100 })
+=> {"resultado":0.33335,"convergio":true}
+trapecio({ f: cuadrado, a: 0, b: 1, n: 1000 })
+=> {"resultado":0.33333349999999984,"convergio":true}
