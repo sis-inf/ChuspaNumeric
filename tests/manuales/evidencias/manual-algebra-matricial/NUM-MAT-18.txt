@@ -1,0 +1,1 @@
+ErrorParametros: ChuspaNumeric.calcularNumeroCondicion: A e inversaA deben tener las mismas dimensiones, se recibió 2x2 y 3x3

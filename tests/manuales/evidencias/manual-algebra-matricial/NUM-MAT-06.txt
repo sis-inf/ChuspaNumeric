@@ -1,0 +1,1 @@
+ErrorParametros: ChuspaNumeric.multiplicarMatrices: dimensiones incompatibles para multiplicación: A es 2x2, B es 3x2. Las columnas de A (2) deben igualar las filas de B (3).
