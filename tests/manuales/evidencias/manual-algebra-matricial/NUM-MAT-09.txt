@@ -1,0 +1,1 @@
+ErrorParametros: ChuspaNumeric.determinanteSarrus: la matriz debe ser 3x3. Se recibieron 2 filas.

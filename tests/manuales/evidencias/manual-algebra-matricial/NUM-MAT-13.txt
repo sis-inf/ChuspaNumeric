@@ -1,0 +1,1 @@
+ErrorParametros: ChuspaNumeric.normaFrobenius: todos los elementos de la matriz deben ser números finitos.

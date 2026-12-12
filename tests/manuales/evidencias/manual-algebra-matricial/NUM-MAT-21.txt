@@ -1,0 +1,1 @@
+ErrorParametros: ChuspaNumeric.algebraVectores: los vectores deben tener la misma dimensión. Se recibió 3 y 2.

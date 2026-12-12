@@ -1,0 +1,1 @@
+ErrorParametros: ChuspaNumeric.algebraVectores: productoCruz solo está definido para vectores de dimensión 3.

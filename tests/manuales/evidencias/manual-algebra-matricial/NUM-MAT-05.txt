@@ -1,0 +1,1 @@
+ErrorParametros: ChuspaNumeric.sumaMatrices: dimensiones incompatibles para suma: A es 2x2, B es 2x3. Ambas deben ser del mismo tamaño.

@@ -1,0 +1,1 @@
+ErrorParametros: ChuspaNumeric: todas las filas de 'A' deben tener la misma longitud (2). La fila 1 no cumple.
