@@ -1,0 +1,5 @@
+$ node --input-type=module -e 'import { biseccion, exportarMarkdown } from "./src/index.js"; const r = biseccion({ f: (x) => x ** 2 - 4, a: 0, b: 3 }); const md = exportarMarkdown(r); const l = md.split("\n"); console.log(l[0]); console.log(l.includes("| n | a | b | c | fa | fb | fc | error |")); console.log(l.includes("| **Iteraciones realizadas** | " + r.iteraciones.length + " |")); console.log(l.includes("| **Convergió** | ✅ Sí |"));'
+# Reporte — biseccion
+true
+true
+true

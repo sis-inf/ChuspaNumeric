@@ -1,0 +1,2 @@
+$ node --input-type=module -e 'import { exportarCSV } from "./src/io/exportar_csv.js"; console.log(JSON.stringify(exportarCSV([{ x: null, y: undefined, z: NaN }])));'
+"x,y,z\n,,NaN"

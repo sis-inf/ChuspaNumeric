@@ -1,0 +1,4 @@
+$ node --input-type=module -e 'import { exportarMarkdown } from "./src/io/exportar_markdown.js"; const r = { resultado: 2, iteraciones: [{ n: 1, x: 1.5 }] }; const l = exportarMarkdown(r).split("\n"); console.log(l[0]); console.log(l.includes("| n | x |"), l.includes("| --- | --- |"), l.includes("| **Tiempo de ejecución** | 0.000 ms |")); console.log(exportarMarkdown(r, { titulo: "Mi reporte" }).split("\n")[0]);'
+# Reporte — método
+true true true
+# Mi reporte
