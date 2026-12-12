@@ -1,0 +1,3 @@
+== API de JavaScript (Node.js) ==
+$ node --input-type=module -e 'import { newtonRaphson } from "./src/no-lineales/newton-raphson.js"; const err = (fn) => { try { const r = fn(); console.log("SIN ERROR:", JSON.stringify({ resultado: r.resultado, convergio: r.convergio, mensaje: r.mensaje, numIteraciones: r.iteraciones?.length })); } catch (e) { console.log(e.name + ": " + e.message); } }; err(() => newtonRaphson({ f: (x) => x * x - 2, df: (x) => 2 * x, x0: 1, tolerancia: 0 }));'
+ErrorParametros: ChuspaNumeric: 'tolerancia' debe ser un número finito mayor a cero. Se recibió: 0.

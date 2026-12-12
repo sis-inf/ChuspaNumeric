@@ -1,0 +1,23 @@
+== API de JavaScript (Node.js) ==
+$ node --input-type=module -e 'import { biseccion } from "./src/no-lineales/biseccion.js"; const err = (fn) => { try { const r = fn(); console.log("SIN ERROR:", JSON.stringify({ resultado: r.resultado, convergio: r.convergio, mensaje: r.mensaje, numIteraciones: r.iteraciones?.length })); } catch (e) { console.log(e.name + ": " + e.message); } }; err(() => biseccion({ f: (x) => x * x + 1, a: -1, b: 1 }));'
+ErrorParametros: ChuspaNumeric.biseccion: f(a) · f(b) >= 0. f(-1) = 2, f(1) = 2. El intervalo [a, b] debe contener un cambio de signo.
+
+== CLI ==
+$ node src/cli/trazo-cli.js biseccion --f "x^2+1" --a -1 --b 1
+Error: ChuspaNumeric.biseccion: f(a) · f(b) >= 0. f(-1) = 2, f(1) = 2. El intervalo [a, b] debe contener un cambio de signo.
+(código de salida: 1)
+
+== Playground (playground/index.html, Firefox 162.0) ==
+Método: Bisección — Ecuaciones no lineales
+Campos: f = x^2+1, a = -1, b = 1, tolerancia = 0.000001, maxIteraciones = 100
+Acción: botón Ejecutar
+Texto del panel Resultado:
+ErrorParametros@file:///home/shadogshow/Escritorio/ChuspaNumeric/dist/chuspanumeric.umd.js:155:7
+biseccion@file:///home/shadogshow/Escritorio/ChuspaNumeric/dist/chuspanumeric.umd.js:7458:13
+callWithFallbacks/attempts.biseccion<@file:///home/shadogshow/Escritorio/ChuspaNumeric/playground/playground.js:394:17
+callWithFallbacks@file:///home/shadogshow/Escritorio/ChuspaNumeric/playground/playground.js:426:16
+runSelectedMethod@file:///home/shadogshow/Escritorio/ChuspaNumeric/playground/playground.js:556:39
+@file:///home/shadogshow/Escritorio/ChuspaNumeric/playground/index.html:2:45
+@file:///home/shadogshow/Escritorio/ChuspaNumeric/playground/index.html:3:8
+Filas en Tabla de iteraciones: 1 (mensaje: El resultado no incluye una tabla de iteraciones.)
+Captura: NUM-NL-02-playground.png
