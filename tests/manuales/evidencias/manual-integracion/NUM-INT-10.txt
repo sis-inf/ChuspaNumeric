@@ -1,0 +1,6 @@
+trapecio({ f: cuadrado, a: 1, b: 0, n: 10 })
+=> {"resultado":-0.3350000000000001,"convergio":true}
+puntoMedio({ f: cuadrado, a: 1, b: 0, n: 10 })
+=> {"resultado":-0.33249999999999985,"convergio":true}
+gaussLegendre(cuadrado, 1, 0, 3)
+=> {"resultado":-0.33333333333333337,"convergio":true}

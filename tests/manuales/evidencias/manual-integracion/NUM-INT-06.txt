@@ -1,0 +1,6 @@
+simpson38({ f: Math.exp, a: 0, b: 1, n: 9 })
+=> {"resultado":1.7182850925292625,"convergio":true}
+simpsonCompuesto(Math.exp, 0, 1, 10)
+=> {"resultado":1.7182827819248234,"convergio":true}
+romberg({ f: Math.exp, a: 0, b: 1 })
+=> {"resultado":1.7182818284590784,"convergio":true}

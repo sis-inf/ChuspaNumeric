@@ -1,0 +1,8 @@
+trapecio({ f: cuadrado, a: 1, b: 1, n: 10 })
+=> {"resultado":0,"convergio":true}
+simpson13({ f: cuadrado, a: 1, b: 1, n: 10 })
+=> ErrorParametros | Intervalo inválido. ChuspaNumeric: el límite inferior 'a' (1) debe ser estrictamente menor que 'b' (1).
+romberg({ f: cuadrado, a: 1, b: 1 })
+=> ErrorParametros | ChuspaNumeric.romberg: el intervalo es inválido, se requiere a < b (se recibió a = 1, b = 1).
+simpsonAdaptativo({ f: cuadrado, a: 1, b: 1 })
+=> ErrorParametros | ChuspaNumeric.simpsonAdaptativo: el límite inferior 'a' debe ser estrictamente menor que 'b' (recibido: a=1, b=1).

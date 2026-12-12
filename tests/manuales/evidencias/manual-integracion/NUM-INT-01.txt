@@ -1,0 +1,3 @@
+trapecio({ f: cuadrado, a: 0, b: 1, n: 100 })
+=> {"resultado":0.33335,"convergio":true}
+Playground => 0.33335

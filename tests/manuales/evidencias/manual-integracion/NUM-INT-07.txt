@@ -1,0 +1,6 @@
+romberg({ f: cuadrado, a: 0, b: Math.PI })
+=> {"resultado":10.335425560099937,"convergio":true}
+romberg({ f: Math.exp, a: 0, b: Math.PI })
+=> {"resultado":22.14069263277927,"convergio":true}
+romberg({ f: Math.sin, a: 0, b: 1 })
+=> {"resultado":0.4596976941318508,"convergio":true}

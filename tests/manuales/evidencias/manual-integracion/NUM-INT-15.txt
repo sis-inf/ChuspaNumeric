@@ -1,0 +1,17 @@
+trapecio({ f: cuadrado, a: 0, b: 1, n: 0 })
+=> ErrorParametros | ChuspaNumeric.trapecio: n debe ser un entero mayor o igual a 1.
+trapecio({ f: cuadrado, a: 0, b: 1, n: -5 })
+=> ErrorParametros | ChuspaNumeric.trapecio: n debe ser un entero mayor o igual a 1.
+trapecio({ f: cuadrado, a: 0, b: 1, n: 2.5 })
+=> ErrorParametros | ChuspaNumeric.trapecio: n debe ser un entero mayor o igual a 1.
+simpson13({ f: cuadrado, a: 0, b: 1, n: 0 })
+=> ErrorParametros | ChuspaNumeric: n debe ser un entero positivo y par. Se recibió: 0.
+simpson38({ f: cuadrado, a: 0, b: 1, n: 0 })
+=> ErrorParametros | ChuspaNumeric: 'n' debe ser un entero positivo seguro. Se recibió: 0.
+puntoMedio({ f: cuadrado, a: 0, b: 1, n: 0 })
+=> ErrorParametros | ChuspaNumeric.puntoMedio: 'n' debe ser un entero positivo. Se recibió: 0.
+integracionMonteCarlo(cuadrado, 0, 1, 0)
+=> ErrorParametros | ChuspaNumeric.integracionMonteCarlo: El número de muestras debe ser un entero mayor o igual a 2. Se recibió: 0.
+romberg({ f: cuadrado, a: 0, b: 1, nMax: 0 })
+=> ErrorParametros | ChuspaNumeric.romberg: 'nMax' debe ser un entero mayor o igual a 1, se recibió 0.
+Playground => ErrorParametros: ChuspaNumeric.trapecio: se requiere un objeto de parámetros.
