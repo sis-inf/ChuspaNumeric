@@ -502,184 +502,243 @@ El archivo temporal no forma parte de los entregables. La inspección de Horner 
 
 ### NUM-CTR-14 — Método no lineal: bisección
 
-**Categoría:** Métodos no lineales.
+**Tipo:** Válido.
 
-**Objetivo:** Verificar que el método de bisección, invocado directamente desde la API, devuelve un resultado con el contrato esperado.
+**Escenario:** Verificar que el método de bisección, invocado directamente desde la API, devuelve un resultado conforme al contrato uniforme.
 
-**Entrada:** `biseccion({ f: x => x * x - 2, a: 1, b: 2 })`
+**Datos de entrada:**
 
-**Procedimiento:**
+```js
+biseccion({ f: x => x * x - 2, a: 1, b: 2 })
+```
+
+**Pasos de ejecución:**
 
 1. Importar `biseccion` desde `src/index.js`.
 2. Ejecutar el método con los parámetros indicados.
-3. Inspeccionar las propiedades del objeto devuelto.
+3. Inspeccionar el tipo y las propiedades del objeto devuelto.
+4. Comprobar los datos del resultado y los metadatos.
 
 **Resultado esperado:**
 
 - El retorno es un objeto.
-- Contiene `resultado`, `iteraciones`, `convergio`, `mensaje` y `meta`.
-- El resultado se aproxima a `Math.sqrt(2)`.
+- Contiene las propiedades `resultado`, `iteraciones`, `convergio`, `mensaje` y `meta`.
+- `iteraciones` es un arreglo.
+- `resultado` se aproxima a `Math.sqrt(2)`.
 - `convergio` es `true`.
-- `meta.metodo` identifica el método como `biseccion`.
-- `meta.parametros` contiene los parámetros utilizados.
+- `meta.metodo` es `biseccion`.
+- `meta.parametros` contiene `a: 1`, `b: 2`, `tolerancia: 1e-6`, `maxIter: 100` y `timeoutMs: null`.
 - `meta.tiempo_ms` es un número mayor o igual a cero.
 
 ---
 
 ### NUM-CTR-15 — Interpolación: método de Lagrange
 
-**Categoría:** Interpolación.
+**Tipo:** Válido.
 
-**Objetivo:** Comprobar que el método de Lagrange devuelve el resultado y los metadatos correspondientes.
+**Escenario:** Comprobar que el método de Lagrange devuelve el resultado y los metadatos correspondientes al contrato uniforme.
 
-**Entrada:** `lagrange({ puntos: [[0, 1], [1, 3], [2, 5]], x: 1.5 })`
+**Datos de entrada:**
 
-**Procedimiento:**
+```js
+lagrange({ puntos: [[0, 1], [1, 3], [2, 5]], x: 1.5 })
+```
+
+**Pasos de ejecución:**
 
 1. Importar `lagrange` desde `src/index.js`.
 2. Ejecutar la interpolación con los puntos y el valor indicados.
-3. Inspeccionar el objeto devuelto.
+3. Inspeccionar el tipo y las propiedades del objeto devuelto.
+4. Comprobar el resultado y los metadatos.
 
 **Resultado esperado:**
 
-- El retorno es un objeto con las propiedades del contrato uniforme.
+- El retorno es un objeto.
+- Contiene `resultado`, `iteraciones`, `convergio`, `mensaje` y `meta`.
+- `iteraciones` es un arreglo.
 - `resultado` es aproximadamente `4`.
 - `convergio` es `true`.
-- `meta.metodo` identifica el método como `lagrange`.
+- `meta.metodo` es `lagrange`.
 - `meta.parametros` contiene los puntos y el valor de evaluación.
-- `meta.tiempo_ms` es un número mayor o igual a cero.
+- `meta.tiempo_ms` es exactamente `0`.
 
 ---
 
 ### NUM-CTR-16 — Ecuaciones diferenciales: método de Euler
 
-**Categoría:** Ecuaciones diferenciales ordinarias (EDO).
+**Tipo:** Válido.
 
-**Objetivo:** Verificar que el método de Euler devuelve una aproximación estructurada y metadatos.
+**Escenario:** Verificar que el método de Euler devuelve una aproximación estructurada y metadatos conforme al contrato uniforme.
 
-**Entrada:** `euler({ f: (x, y) => y, x0: 0, y0: 1, h: 0.1, xFinal: 0.2 })`
+**Datos de entrada:**
 
-**Procedimiento:**
+```js
+euler({ f: (x, y) => y, x0: 0, y0: 1, h: 0.1, xFinal: 0.2 })
+```
+
+**Pasos de ejecución:**
 
 1. Importar `euler` desde `src/index.js`.
 2. Ejecutar el método con los parámetros indicados.
-3. Inspeccionar el objeto devuelto.
+3. Inspeccionar el tipo y las propiedades del objeto devuelto.
+4. Comprobar los puntos calculados y los metadatos.
 
 **Resultado esperado:**
 
-- El retorno es un objeto con las propiedades del contrato uniforme.
+- El retorno es un objeto.
+- Contiene `resultado`, `iteraciones`, `convergio`, `mensaje` y `meta`.
+- `iteraciones` es un arreglo.
 - `resultado` contiene los puntos calculados.
 - La última aproximación de `y` es cercana a `1.21`.
 - `convergio` es `true`.
-- `meta.metodo` identifica el método como `Euler`.
-- `meta.parametros` contiene los parámetros utilizados.
+- `meta.metodo` es `Euler`.
+- `meta.parametros` contiene `x0: 0`, `y0: 1`, `h: 0.1` y `xFinal: 0.2`.
 - `meta.tiempo_ms` es un número mayor o igual a cero.
 
 ---
 
 ### NUM-CTR-17 — Diferenciación numérica: diferencia centrada
 
-**Categoría:** Diferencias numéricas.
+**Tipo:** Válido.
 
-**Objetivo:** Comprobar que la API de diferencias numéricas devuelve un resultado acompañado de metadatos.
+**Escenario:** Comprobar que la API de diferencias numéricas devuelve un resultado acompañado de las propiedades del contrato uniforme.
 
-**Entrada:** `diferenciaCentrada(x => x * x, 2, 0.001)`
+**Datos de entrada:**
 
-**Procedimiento:**
+```js
+diferenciaCentrada(x => x * x, 2, 0.001)
+```
+
+**Pasos de ejecución:**
 
 1. Importar `diferenciaCentrada` desde `src/index.js`.
 2. Ejecutar el método con la función y los parámetros indicados.
-3. Inspeccionar el objeto devuelto.
+3. Inspeccionar el tipo y las propiedades del objeto devuelto.
+4. Comprobar el resultado y los metadatos.
 
 **Resultado esperado:**
 
-- El retorno es un objeto con las propiedades del contrato uniforme.
+- El retorno es un objeto.
+- Contiene `resultado`, `iteraciones`, `convergio`, `mensaje` y `meta`.
+- `iteraciones` es un arreglo.
 - `resultado` es aproximadamente `4`.
 - `convergio` es `true`.
-- `meta.metodo` identifica el método como `diferenciaCentrada`.
-- `meta.parametros` contiene los parámetros utilizados.
+- `meta.metodo` es `diferenciaCentrada`.
+- `meta.parametros` contiene `x: 2` y `h: 0.001`.
 - `meta.tiempo_ms` es un número mayor o igual a cero.
 
 ---
 
 ### NUM-CTR-18 — Métodos matriciales: cálculo del rango
 
-**Categoría:** Métodos matriciales.
+**Tipo:** Válido.
 
-**Objetivo:** Verificar que el cálculo del rango de una matriz devuelve el resultado y los metadatos correspondientes.
+**Escenario:** Verificar que el cálculo del rango de una matriz devuelve el resultado y los metadatos del contrato uniforme.
 
-**Entrada:** `calcularRango({ A: [[1, 2], [2, 4]] })`
+**Datos de entrada:**
 
-**Procedimiento:**
+```js
+calcularRango({ A: [[1, 2], [2, 4]] })
+```
+
+**Pasos de ejecución:**
 
 1. Importar `calcularRango` desde `src/index.js`.
 2. Ejecutar el método con la matriz indicada.
-3. Inspeccionar el objeto devuelto.
+3. Inspeccionar el tipo y las propiedades del objeto devuelto.
+4. Comprobar el rango calculado y los metadatos.
 
 **Resultado esperado:**
 
-- El retorno es un objeto con las propiedades del contrato uniforme.
+- El retorno es un objeto.
+- Contiene `resultado`, `iteraciones`, `convergio`, `mensaje` y `meta`.
+- `iteraciones` es un arreglo.
 - `resultado` es `1`.
 - `convergio` es `true`.
-- `meta.metodo` identifica el método como `eliminacion-gaussiana`.
-- `meta.parametros` contiene las dimensiones o los parámetros utilizados.
+- `meta.metodo` es `eliminacion-gaussiana`.
+- `meta.parametros.filas` es `2`.
+- `meta.parametros.columnas` es `2`.
 - `meta.tiempo_ms` es un número mayor o igual a cero.
 
 ---
 
 ### NUM-CTR-19 — Polinomios: evaluación mediante Horner
 
-**Categoría:** Métodos de polinomios.
+**Tipo:** Válido.
 
-**Objetivo:** Registrar el comportamiento de `evaluarHorner` frente al contrato uniforme de retorno.
+**Escenario:** Comprobar el contrato uniforme para una entrada válida de evaluación polinomial y registrar cualquier desviación observada en la implementación.
 
-**Entrada:** `evaluarHorner([1, -3, 2], 2)`
+**Datos de entrada:**
 
-**Procedimiento:**
+```js
+evaluarHorner([1, -3, 2], 2)
+```
+
+**Pasos de ejecución:**
 
 1. Importar `evaluarHorner` desde `src/index.js`.
 2. Ejecutar el método con los coeficientes y el valor indicados.
 3. Inspeccionar el tipo y el contenido del retorno.
+4. Comparar el retorno observado con las propiedades exigidas por el contrato uniforme.
+5. Registrar cualquier diferencia como desviación, sin modificar la implementación durante esta prueba.
 
-**Resultado observado:**
+**Resultado esperado:**
 
-- El método devuelve directamente un valor numérico.
-- El resultado es `0`.
+- Según el contrato uniforme, el retorno debe ser un objeto.
+- Debe contener `resultado`, `iteraciones`, `convergio`, `mensaje` y `meta`.
+- `resultado` debe corresponder al valor numérico de la evaluación.
+- `convergio` debe indicar el estado de la operación.
+- `meta` debe contener `metodo`, `parametros` y `tiempo_ms`.
+- La ejecución debe registrarse como desviación si el método devuelve un número en lugar del objeto exigido por el contrato.
+
+**Comportamiento observado en la implementación comprobada:**
+
+- El retorno es directamente un valor de tipo `number`.
+- Para los datos indicados, el resultado observado es `0`.
 - El retorno no contiene las propiedades del contrato uniforme.
-- No se dispone de un objeto con `resultado`, `iteraciones`, `convergio`, `mensaje` y `meta`.
 
-**Observación:** Registrar esta diferencia como una desviación de compatibilidad respecto al contrato uniforme. No modificar la implementación durante esta prueba.
+**Criterio de registro:** Esta prueba debe registrarse como una desviación del contrato, no como superada. Se debe consignar el tipo y el valor realmente devueltos, indicando que faltan las propiedades uniformes. No se debe confundir la coincidencia del resultado numérico con el cumplimiento del contrato.
 
 ---
 
 ### NUM-CTR-20 — Análisis: regresión polinomial
 
-**Categoría:** Análisis.
+**Tipo:** Válido.
 
-**Objetivo:** Comprobar que la regresión polinomial devuelve los coeficientes calculados y los metadatos del método.
+**Escenario:** Comprobar que la regresión polinomial devuelve los coeficientes calculados y las propiedades del contrato uniforme.
 
-**Entrada:** `regresionPolinomial([0, 1, 2], [1, 3, 5], 1)`
+**Datos de entrada:**
 
-**Procedimiento:**
+```js
+regresionPolinomial([0, 1, 2], [1, 3, 5], 1)
+```
+
+**Pasos de ejecución:**
 
 1. Importar `regresionPolinomial` desde `src/index.js`.
 2. Ejecutar el método con los datos y el grado indicados.
-3. Inspeccionar el objeto devuelto y sus propiedades adicionales.
+3. Inspeccionar el tipo y las propiedades del objeto devuelto.
+4. Comprobar los coeficientes, el coeficiente de determinación y los metadatos.
 
 **Resultado esperado:**
 
-- El retorno es un objeto que contiene las propiedades del contrato uniforme.
+- El retorno es un objeto.
+- Contiene `resultado`, `iteraciones`, `convergio`, `mensaje` y `meta`.
 - `resultado.coeficientes` se aproxima a `[1, 2]`.
 - `resultado.r2` se aproxima a `1`.
 - `convergio` es `true`.
-- `meta.metodo` identifica el método como `regresion-polinomial`.
-- `meta.parametros` contiene los parámetros utilizados.
+- `meta.metodo` es `regresion-polinomial`.
+- `meta.parametros.n` es `3` y `meta.parametros.grado` es `1`.
 - `meta.tiempo_ms` es un número mayor o igual a cero.
-- Se pueden observar propiedades adicionales como `coeficientes`, `r2` y `prediccion`, sin asumir que son parte de las cinco propiedades obligatorias del contrato.
+- Pueden existir propiedades adicionales como `coeficientes`, `r2` y `prediccion`, sin considerarlas parte de las cinco propiedades obligatorias del contrato.
+
+---
 
 ## 4. Plantilla de registro de resultados
 
 Registrar el resultado de cada caso ejecutado y adjuntar evidencia verificable. Cuando se confirme un defecto, registrar el número del issue correspondiente.
+
+Si el comportamiento observado no cumple el resultado esperado, marcar el estado como **Falla** y describir la desviación en la columna **Resultado real**. Adjuntar evidencia verificable y registrar el issue correspondiente cuando exista. No marcar un caso como **Pasa** únicamente porque el valor numérico obtenido sea correcto si incumple el contrato uniforme de retorno.
 
 | ID | Resultado real | Estado (Pasa/Falla/Bloqueado) | Evidencia | Bug (#) |
 |---|---|---|---|---|
