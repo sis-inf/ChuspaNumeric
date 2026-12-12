@@ -77,5 +77,25 @@ export default [
         ...globals.jest
       }
     }
+  },
+
+  {
+    /**
+     * Scripts de rendimiento en formato ES module (.mjs) ejecutados con Node.js.
+     *
+     * @type {string[]}
+     */
+    files: ['tests/performance/**/*.mjs'],
+
+    /**
+     * Variables globales de Node.js (console, process, etc.).
+     */
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: {
+        ...globals.node
+      }
+    }
   }
 ];
