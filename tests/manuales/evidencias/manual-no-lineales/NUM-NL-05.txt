@@ -1,0 +1,3 @@
+== API de JavaScript (Node.js) ==
+$ node --input-type=module -e 'import { falsaPosicion } from "./src/no-lineales/falsa-posicion.js"; const err = (fn) => { try { const r = fn(); console.log("SIN ERROR:", JSON.stringify({ resultado: r.resultado, convergio: r.convergio, mensaje: r.mensaje, numIteraciones: r.iteraciones?.length })); } catch (e) { console.log(e.name + ": " + e.message); } }; err(() => falsaPosicion({ f: (x) => x * x - 2, a: 1, b: 2, maxIter: 1 }));'
+ErrorConvergencia: ChuspaNumeric.falsaPosicion: se alcanzó el máximo de iteraciones (1) sin lograr la convergencia.

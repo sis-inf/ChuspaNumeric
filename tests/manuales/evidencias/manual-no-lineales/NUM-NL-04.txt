@@ -1,0 +1,18 @@
+== API de JavaScript (Node.js) ==
+$ node --input-type=module -e 'import { falsaPosicion } from "./src/no-lineales/falsa-posicion.js"; const res = (r, ref, f) => { const u = r.iteraciones.at(-1); console.log(JSON.stringify({ resultado: r.resultado, convergio: r.convergio, mensaje: r.mensaje, numIteraciones: r.iteraciones.length, ultimaIteracion: u, meta: r.meta })); if (ref !== undefined) console.log("errorAbs=" + Math.abs(r.resultado - ref) + " residuoAbs=" + Math.abs(f(r.resultado))); }; res(falsaPosicion({ f: (x) => x * x - 2, a: 1, b: 2 }), Math.SQRT2, (x) => x * x - 2);'
+{"resultado":1.4142134998513232,"convergio":true,"mensaje":"El método de falsa posición convergió con éxito.","numIteraciones":9,"ultimaIteracion":{"n":9,"a":1.4142131979695434,"b":2,"c":1.4142134998513232,"fa":-0.000001030688757230891,"fb":2,"fc":-1.7683827158165855e-7,"error":3.018817797961759e-7},"meta":{"metodo":"Falsa Posición","parametros":{"a":1,"b":2,"tolerancia":0.000001,"maxIter":100},"tiempo_ms":0.29392500000000155}}
+errorAbs=6.252177198184938e-8 residuoAbs=1.7683827158165855e-7
+
+== Comparador de métodos (Comparación lado a lado, Firefox 162.0) ==
+Método A: Falsa posición
+Método B: Bisección
+Campos: comparison-function = x^2-2, comparison-a = 1, comparison-b = 2, comparison-tolerance = 0.000001, comparison-max = 100
+Acción: botón Comparar métodos
+Estado: Comparación ejecutada: Falsa posición vs Bisección.
+Resumen de la comparación
+Método	Resultado	Iteraciones	Convergió	Tiempo (ms)	Error
+Falsa posición	1.4142135	9	Sí	0.000	
+Bisección	1.414214134	20	Sí	1.000
+Filas en la tabla de Falsa posición: 9; última fila (n, a, b, c, fa, fb, fc, error): 9	1.4142131979695434	2	1.4142134998513232	-0.000001030688757230891	2	-1.7683827158165855e-7	3.018817797961759e-7
+Filas en la tabla de Bisección: 20
+Captura: NUM-NL-04-comparador.png

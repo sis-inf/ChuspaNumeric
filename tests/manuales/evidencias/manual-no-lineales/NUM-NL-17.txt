@@ -1,0 +1,3 @@
+== API de JavaScript (Node.js) ==
+$ node --input-type=module -e 'import { buscarTodasLasRaices } from "./src/no-lineales/buscar_raices.js"; console.log(JSON.stringify(buscarTodasLasRaices({ f: (x) => x * x * x - x, inicio: -2, fin: 2, paso: 0.25 })));'
+{"resultado":[-1,0,1],"iteraciones":[{"raiz":-1,"intervalo":[-1,-1],"convergio":true,"iteraciones":[],"exacta":true},{"raiz":0,"intervalo":[0,0],"convergio":true,"iteraciones":[],"exacta":true},{"raiz":1,"intervalo":[1,1],"convergio":true,"iteraciones":[],"exacta":true}],"convergio":true,"mensaje":"Se encontraron 3 raíz(es) en el intervalo [-2, 2].","meta":{"metodo":"buscarTodasLasRaices","parametros":{"inicio":-2,"fin":2,"paso":0.25,"tolerancia":0.000001,"maxIter":100,"paralelo":false},"tiempo_ms":0.12036499999999961}}

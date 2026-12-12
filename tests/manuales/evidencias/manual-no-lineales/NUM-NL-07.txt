@@ -1,0 +1,24 @@
+== API de JavaScript (Node.js) ==
+$ node --input-type=module -e 'import { newtonRaphson } from "./src/no-lineales/newton-raphson.js"; const err = (fn) => { try { const r = fn(); console.log("SIN ERROR:", JSON.stringify({ resultado: r.resultado, convergio: r.convergio, mensaje: r.mensaje, numIteraciones: r.iteraciones?.length })); } catch (e) { console.log(e.name + ": " + e.message); } }; err(() => newtonRaphson({ f: (x) => x * x - 2, df: (x) => 2 * x, x0: 0 }));'
+ErrorDominio: ChuspaNumeric.newtonRaphson: la derivada es cero en x = 0.
+
+== CLI ==
+$ node src/cli/trazo-cli.js newtonRaphson --f "x^2-2" --df "2*x" --x0 0
+Error: ChuspaNumeric.newtonRaphson: la derivada es cero en x = 0.
+(código de salida: 1)
+
+== Playground (playground/index.html, Firefox 162.0) ==
+Método: Newton-Raphson — Ecuaciones no lineales
+Campos: f = x^2-2, df = 2*x, x0 = 0, tolerancia = 0.000001, maxIteraciones = 100
+Acción: botón Ejecutar
+Texto del panel Resultado:
+ErrorParametros@file:///home/shadogshow/Escritorio/ChuspaNumeric/dist/chuspanumeric.umd.js:155:7
+validarFuncion$1@file:///home/shadogshow/Escritorio/ChuspaNumeric/dist/chuspanumeric.umd.js:983:13
+newtonRaphson@file:///home/shadogshow/Escritorio/ChuspaNumeric/dist/chuspanumeric.umd.js:7984:21
+callWithFallbacks/attempts.newton<@file:///home/shadogshow/Escritorio/ChuspaNumeric/playground/playground.js:398:17
+callWithFallbacks@file:///home/shadogshow/Escritorio/ChuspaNumeric/playground/playground.js:426:16
+runSelectedMethod@file:///home/shadogshow/Escritorio/ChuspaNumeric/playground/playground.js:556:39
+@file:///home/shadogshow/Escritorio/ChuspaNumeric/playground/index.html:2:45
+@file:///home/shadogshow/Escritorio/ChuspaNumeric/playground/index.html:3:8
+Filas en Tabla de iteraciones: 1 (mensaje: El resultado no incluye una tabla de iteraciones.)
+Captura: NUM-NL-07-playground.png
