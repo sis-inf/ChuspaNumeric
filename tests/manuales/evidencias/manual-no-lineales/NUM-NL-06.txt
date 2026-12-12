@@ -1,0 +1,120 @@
+== API de JavaScript (Node.js) ==
+$ node --input-type=module -e 'import { newtonRaphson } from "./src/no-lineales/newton-raphson.js"; const res = (r, ref, f) => { const u = r.iteraciones.at(-1); console.log(JSON.stringify({ resultado: r.resultado, convergio: r.convergio, mensaje: r.mensaje, numIteraciones: r.iteraciones.length, ultimaIteracion: u, meta: r.meta })); if (ref !== undefined) console.log("errorAbs=" + Math.abs(r.resultado - ref) + " residuoAbs=" + Math.abs(f(r.resultado))); }; res(newtonRaphson({ f: (x) => x * x - 2, df: (x) => 2 * x, x0: 1 }), Math.SQRT2, (x) => x * x - 2);'
+{"resultado":1.4142135623730951,"convergio":true,"mensaje":"Método convergió correctamente.","numIteraciones":5,"ultimaIteracion":{"n":5,"x":1.4142135623746899,"fx":4.510614104447086e-12,"dfx":2.8284271247493797,"error":1.5947243525715749e-12},"meta":{"metodo":"newton-raphson","parametros":{"x0":1,"tolerancia":0.000001,"maxIter":100,"timeoutMs":null},"tiempo_ms":0.3269249999999957}}
+errorAbs=0 residuoAbs=4.440892098500626e-16
+
+== CLI ==
+$ node src/cli/trazo-cli.js newtonRaphson --f "x^2-2" --df "2*x" --x0 1
+{
+  "resultado": 1.4142135623730951,
+  "iteraciones": [
+    {
+      "n": 1,
+      "x": 1,
+      "fx": -1,
+      "dfx": 2,
+      "error": 0.5
+    },
+    {
+      "n": 2,
+      "x": 1.5,
+      "fx": 0.25,
+      "dfx": 3,
+      "error": 0.08333333333333326
+    },
+    {
+      "n": 3,
+      "x": 1.4166666666666667,
+      "fx": 0.006944444444444642,
+      "dfx": 2.8333333333333335,
+      "error": 0.002450980392156854
+    },
+    {
+      "n": 4,
+      "x": 1.4142156862745099,
+      "fx": 0.000006007304882871267,
+      "dfx": 2.8284313725490198,
+      "error": 0.000002123899820016817
+    },
+    {
+      "n": 5,
+      "x": 1.4142135623746899,
+      "fx": 4.510614104447086e-12,
+      "dfx": 2.8284271247493797,
+      "error": 1.5947243525715749e-12
+    }
+  ],
+  "convergio": true,
+  "mensaje": "Método convergió correctamente.",
+  "meta": {
+    "metodo": "newton-raphson",
+    "parametros": {
+      "x0": 1,
+      "tolerancia": 0.000001,
+      "maxIter": 100,
+      "timeoutMs": null
+    },
+    "tiempo_ms": 1.0336539999998422
+  }
+}
+(código de salida: 0)
+
+== Playground (playground/index.html, Firefox 162.0) ==
+Método: Newton-Raphson — Ecuaciones no lineales
+Campos: f = x^2-2, df = 2*x, x0 = 1, tolerancia = 0.000001, maxIteraciones = 100
+Acción: botón Ejecutar
+Texto del panel Resultado:
+{
+  "resultado": 1.4142135623730951,
+  "iteraciones": [
+    {
+      "n": 1,
+      "x": 1,
+      "fx": -1,
+      "dfx": 2,
+      "error": 0.5
+    },
+    {
+      "n": 2,
+      "x": 1.5,
+      "fx": 0.25,
+      "dfx": 3,
+      "error": 0.08333333333333326
+    },
+    {
+      "n": 3,
+      "x": 1.4166666666666667,
+      "fx": 0.006944444444444642,
+      "dfx": 2.8333333333333335,
+      "error": 0.002450980392156854
+    },
+    {
+      "n": 4,
+      "x": 1.4142156862745099,
+      "fx": 0.000006007304882871267,
+      "dfx": 2.8284313725490198,
+      "error": 0.000002123899820016817
+    },
+    {
+      "n": 5,
+      "x": 1.4142135623746899,
+      "fx": 4.510614104447086e-12,
+      "dfx": 2.8284271247493797,
+      "error": 1.5947243525715749e-12
+    }
+  ],
+  "convergio": true,
+  "mensaje": "Método convergió correctamente.",
+  "meta": {
+    "metodo": "newton-raphson",
+    "parametros": {
+      "x0": 1,
+      "tolerancia": 0.000001,
+      "maxIter": 100,
+      "timeoutMs": null
+    },
+    "tiempo_ms": 0
+  }
+}
+Filas en Tabla de iteraciones: 5 (columnas: n, x, fx, dfx, error)
+Captura: NUM-NL-06-playground.png
