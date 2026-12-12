@@ -1,1 +1,14 @@
+# Evidencia NUM-MAT-21
+Fecha de ejecución: 2026-12-11 20:55:09 -0400
+Sistema operativo: MINGW64_NT-10.0-17763 3.6.9-b4195d69.x86_64 x86_64 (Windows 10, Git Bash)
+Node: v26.13.1 | npm: 11.20.0
+Commit SHA probado: 34533694353633425c2a35f80612501bc8565279
+Directorio: raíz del repo (ChuspaNumeric)
+
+## Comando ejecutado
+$ node --input-type=module -e "import { productoPunto } from './src/index.js'; try { console.log(JSON.stringify(productoPunto([1,2,3],[1,2]))) } catch (e) { console.log(e.name + ': ' + e.message) }"
+
+## Salida real de consola
 ErrorParametros: ChuspaNumeric.algebraVectores: los vectores deben tener la misma dimensión. Se recibió 3 y 2.
+
+## Código de salida del proceso: 0

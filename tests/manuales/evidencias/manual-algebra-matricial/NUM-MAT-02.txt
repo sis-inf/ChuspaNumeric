@@ -1,1 +1,14 @@
+# Evidencia NUM-MAT-02
+Fecha de ejecución: 2026-12-11 20:54:27 -0400
+Sistema operativo: MINGW64_NT-10.0-17763 3.6.9-b4195d69.x86_64 x86_64 (Windows 10, Git Bash)
+Node: v26.13.1 | npm: 11.20.0
+Commit SHA probado: 34533694353633425c2a35f80612501bc8565279
+Directorio: raíz del repo (ChuspaNumeric)
+
+## Comando ejecutado
+$ node --input-type=module -e "import { multiplicarMatrices } from './src/index.js'; try { console.log(JSON.stringify(multiplicarMatrices([[1,2,3],[4,5,6]],[[7,8],[9,10],[11,12]]).resultado)) } catch (e) { console.log(e.name + ': ' + e.message) }"
+
+## Salida real de consola
 [[58,64],[139,154]]
+
+## Código de salida del proceso: 0

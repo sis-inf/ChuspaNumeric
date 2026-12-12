@@ -45,3 +45,14 @@
 - Bugs abiertos: ninguno.
 - Nota: el issue #2040 menciona NUM-MAT-01 a NUM-MAT-25, pero el plan fusionado en `dev` solo define 24 casos (01 a 24). No existe el caso NUM-MAT-25, por lo que no se ejecutó.
 - CLI, playground y bundle UMD quedan fuera del alcance, según el plan.
+
+## Contenido de la evidencia
+
+Cada archivo `NUM-MAT-XX.txt` de `tests/manuales/evidencias/manual-algebra-matricial/` contiene:
+
+- Fecha y hora de ejecución, sistema operativo, versiones de Node y npm, y commit SHA probado.
+- El comando exacto ejecutado (`node --input-type=module -e "..."`) con sus datos de entrada.
+- La salida real de consola.
+- El código de salida del proceso.
+
+La evidencia se regeneró tras la revisión del PR para incluir el comando y el contexto de cada ejecución.
