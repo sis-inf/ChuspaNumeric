@@ -1,14 +1,15 @@
+cat << 'EOF' > docs/usuario/01-inicio-rapido-instalacion/README.md
 # Capítulo 01 – Instalación e inicio rápido
 
 ## 1. Propósito y qué aprenderás en este capítulo
 
-Este capítulo te guía paso a paso para preparar **ChuspaNumeric** en tu equipo, generar sus paquetes listos para producción (`dist/`) y ejecutar tus primeros cálculos numéricos desde Node.js usando módulos ES (ESM)[span_2](start_span)[span_2](end_span).
+Este capítulo te guía paso a paso para preparar **ChuspaNumeric** en tu equipo, generar sus paquetes listos para producción (`dist/`) y ejecutar tus primeros cálculos numéricos desde Node.js usando módulos ES (ESM).
 
 Al finalizar esta guía sabrás:
-* Verificar que tu entorno cumple con los requisitos mínimos (`Node.js 16+` y `npm`)
+* Verificar que tu entorno cumple con los requisitos mínimos (`Node.js` y `npm`)
 * Instalar dependencias (`npm install`) y compilar los *bundles* oficiales (`npm run build`, generando `dist/chuspanumeric.cjs`, `dist/chuspanumeric.esm.js` y `dist/chuspanumeric.umd.js`)
 * Ejecutar dos ejemplos completos en ESM con datos y resultados reales (`biseccion` y `gauss`), interpretando su estructura de respuesta (`resultado`, `convergio`, `iteraciones`, `error`, `mensaje` y `meta`)
-* Diagnosticar y resolver los errores iniciales más comunes mediante la tabla de errores frecuentes[span_3](start_span)[span_3](end_span)
+* Diagnosticar y resolver los errores iniciales más comunes mediante la tabla de errores frecuentes
 
 ---
 
