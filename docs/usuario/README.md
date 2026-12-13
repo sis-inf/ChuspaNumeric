@@ -41,7 +41,7 @@ A continuación tienes la estructura completa del manual, ordenada del capítulo
 3. [Capítulo 03 — Ecuaciones no lineales](./03-ecuaciones-no-lineales/README.md) *(capítulo planificado)*
 4. [Capítulo 04 — Sistemas de ecuaciones lineales](./04-sistemas-de-ecuaciones-lineales/README.md) *(capítulo planificado)*
 5. [Capítulo 05 — Interpolación y ajuste de curvas](./05-interpolacion-y-ajuste-de-curvas/README.md) *(capítulo planificado)*
-6. [Capítulo 06 — Diferenciación numérica](./06-diferenciacion-numérica/README.md) *(capítulo planificado)*
+6. [Capítulo 06 – Guía de sistemas de ecuaciones lineales](./06-guia-sistemas-de-ecuaciones-lineales/README.md) *(capítulo planificado)*
 7. [Capítulo 07 — Guía de integración numérica](./07-guia-integracion-numerica/README.md)
 8. [Capítulo 08 — Guía de ecuaciones diferenciales (EDO)](./08-guia-ecuaciones-diferenciales-edo/README.md)
 9. [Capítulo 09 — Optimización numérica](./09-optimizacion-numérica/README.md) *(capítulo planificado)*
