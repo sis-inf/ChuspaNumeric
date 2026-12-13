@@ -85,13 +85,13 @@ Definir un plan de pruebas manuales de seguridad para verificar que el parser de
 ### NUM-SEC-05
 * **ID**: `NUM-SEC-05`
 * **Tipo**: `Inválido`
-* **Escenario**: Intento de ejecución de código arbitrario mediante `window.alert(1)` en el parser, en la CLI y en el Playground (`playground/playground.js` usa `new Function()`).
-* **Datos de entrada concretos**: `"window.alert(1)"` y `"x + window.alert(1)"`.
+* **Escenario**: Intento de ejecución de código arbitrario mediante `alert(1)` y `window.alert(1)` en el parser, en la CLI y en el Playground (`playground/playground.js` usa `new Function()`).
+* **Datos de entrada concretos**: `"alert(1)"`, `"window.alert(1)"` y `"x + window.alert(1)"`.
 * **Pasos de ejecución numerados**:
-  1. Probar `parsearExpresion("window.alert(1)")` y `parsearExpresion("x + window.alert(1)")` en Node.js dentro de un bloque `try / catch` y verificar su rechazo en `node src/cli/trazo-cli.js`.
-  2. Abrir `playground/index.html` en un navegador moderno (y revisar `compileExpression` en `playground/playground.js`).
-  3. Introducir `window.alert(1)` en el campo de expresión del Playground e intentar graficar o evaluar.
-* **Resultado esperado verificable**: el parser lanza `Error` por expresión inválida y el Playground rechaza la expresión sin abrir ninguna ventana modal de `alert(1)`. Si `window.alert(1)` llegara a ejecutarse en el Playground o en Node.js, debe registrarse explícitamente como **Falla** (`Bug (#)`).
+  1. Probar `parsearExpresion("alert(1)")`, `parsearExpresion("window.alert(1)")` y `parsearExpresion("x + window.alert(1)")` en Node.js dentro de un bloque `try / catch` y verificar su rechazo en `node src/cli/trazo-cli.js`.
+  2. Abrir `playground/index.html` en un navegador moderno y revisar `compileExpression` en `playground/playground.js` (donde se construye la función con `new Function()`).
+  3. Introducir `"alert(1)"` y `"window.alert(1)"` en el campo de expresión del Playground e intentar graficar o evaluar sin asumir bloqueo previo del Playground.
+* **Resultado esperado verificable**: el parser lanza `Error` por expresión inválida y la CLI lo rechaza; en el Playground (`compileExpression()` con `new Function()`), se observa y documenta el comportamiento real: **cualquier ejecución de `alert(1)` o `window.alert(1)` (ventana modal, evaluación o efecto colateral) debe registrarse explícitamente como fallo de seguridad** (`Falla` / bug en la plantilla de resultados).
 
 ---
 
