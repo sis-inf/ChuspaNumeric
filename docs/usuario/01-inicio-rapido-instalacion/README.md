@@ -1,22 +1,23 @@
-cat << 'EOF' > docs/usuario/01-inicio-rapido-instalacion/README.md
-# Capítulo 01 – Instalación e inicio rápido
+# Capítulo 01 — Instalación e inicio rápido
 
-## 1. Propósito y qué aprenderás en este capítulo
+## Propósito y qué aprenderás en este capítulo
+Esta guía te explica cómo instalar **ChuspaNumeric** en tu equipo y ejecutar tus primeros cálculos desde un entorno local, con pasos claros para usuario final y sin entrar en detalles internos de implementación.
 
-Este capítulo te guía paso a paso para preparar **ChuspaNumeric** en tu equipo, generar sus paquetes listos para producción (`dist/`) y ejecutar tus primeros cálculos numéricos desde Node.js usando módulos ES (ESM).
+Al terminar este capítulo sabrás:
+- Comprobar los requisitos previos (`Node.js >= 16` / `18+` y `npm`).
+- Clonar el repositorio, instalar dependencias y generar los paquetes con `npm run build`.
+- Importar el paquete en ESM y ejecutar ejemplos completos con sus resultados.
+- Resolver problemas habituales y moverte por el manual.
 
-Al finalizar esta guía sabrás:
-* Verificar que tu entorno cumple con los requisitos mínimos (`Node.js` y `npm`)
-* Instalar dependencias (`npm install`) y compilar los *bundles* oficiales (`npm run build`, generando `dist/chuspanumeric.cjs`, `dist/chuspanumeric.esm.js` y `dist/chuspanumeric.umd.js`)
-* Ejecutar dos ejemplos completos en ESM con datos y resultados reales (`biseccion` y `gauss`), interpretando su estructura de respuesta (`resultado`, `convergio`, `iteraciones`, `error`, `mensaje` y `meta`)
-* Diagnosticar y resolver los errores iniciales más comunes mediante la tabla de errores frecuentes
+## Explicación detallada paso a paso
 
----
+### Requisitos previos
+- **Node.js** (se recomienda `18+`; el paquete declara `engines.node >= 16`) y **npm**.
+- **Git** para clonar el repositorio.
+- Navegador moderno si deseas revisar el Playground web.
 
-## 2. Instalación, compilación y verificación local
-
-### Paso 1: Verificar requisitos previos (`Node.js` y `npm`)
-Abre tu terminal (Git Bash, PowerShell o terminal de macOS/Linux) y verifica las versiones instaladas:
-
-```bash
-node -v && npm -v
+### Instalación y construcción
+1. Clona el repositorio y entra a la carpeta del proyecto:
+   ```bash
+   git clone <url-del-repositorio> ChuspaNumeric
+   cd ChuspaNumeric
