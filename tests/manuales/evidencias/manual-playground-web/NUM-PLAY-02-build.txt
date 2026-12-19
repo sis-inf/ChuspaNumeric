@@ -1,0 +1,14 @@
+
+> chuspanumeric@1.0.0 build
+> rollup -c
+
+[36m
+[1msrc/index.js[22m → [1mdist/chuspanumeric.cjs, dist/chuspanumeric.esm.js, dist/chuspanumeric.umd.js[22m...[39m
+[1m[33m(!) Mixing named and default exports[39m[22m
+[90mhttps://rollupjs.org/configuration-options/#output-exports[39m
+[1mThe following entry modules are using named and default exports together:[22m
+src/index.js
+src/index.js
+
+Consumers of your bundle will have to use chunk.default to access their default export, which may not be what you want. Use `output.exports: "named"` to disable this warning.
+[32mcreated [1mdist/chuspanumeric.cjs, dist/chuspanumeric.esm.js, dist/chuspanumeric.umd.js[22m in [1m949ms[22m[39m
