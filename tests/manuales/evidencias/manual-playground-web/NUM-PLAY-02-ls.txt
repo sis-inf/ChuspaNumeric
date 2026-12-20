@@ -1,0 +1,1 @@
+-rw-r--r-- 1 MAGALY 197121 352791 Dec 19 18:38 dist/chuspanumeric.umd.js
