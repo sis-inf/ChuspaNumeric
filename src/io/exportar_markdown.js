@@ -7,6 +7,8 @@
  * un PR, informe o entrega académica.
  */
 
+import { ErrorParametros } from '../core/errores.js';
+
 /**
  * Genera una tabla Markdown a partir del array de iteraciones.
  *
@@ -90,7 +92,7 @@ function _formatearResultado(resultado) {
  */
 function exportarMarkdown(resultado, opciones = {}) {
   if (!resultado || typeof resultado !== 'object') {
-    throw new Error('exportarMarkdown: resultado debe ser un objeto válido de ChuspaNumeric.');
+    throw new ErrorParametros('exportarMarkdown: resultado debe ser un objeto válido de ChuspaNumeric.');
   }
 
   const {
