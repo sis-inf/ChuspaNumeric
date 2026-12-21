@@ -1,4 +1,5 @@
 import { writeFileSync } from 'node:fs';
+import { ErrorParametros } from '../core/errores.js';
 
 /**
  * Metadatos opcionales que acompañan al resultado exportado.
@@ -62,7 +63,7 @@ export function exportarJSON(resultado, metadatos = {}) {
  */
 export function exportarJSONArchivo(resultado, metadatos = {}, ruta) {
   if (typeof ruta !== 'string' || ruta.length === 0) {
-    throw new Error('La ruta del archivo JSON debe ser una cadena no vacía');
+    throw new ErrorParametros('La ruta del archivo JSON debe ser una cadena no vacía');
   }
 
   const contenido = exportarJSON(resultado, metadatos);
