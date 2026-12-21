@@ -1,4 +1,5 @@
 import { writeFileSync } from 'node:fs';
+import { ErrorParametros } from '../core/errores.js';
 
 /**
  * Opciones de exportación a CSV.
@@ -95,14 +96,14 @@ export function exportarCSV(tabla, opciones = {}) {
  * @param {string} ruta - Ruta del archivo destino.
  * @param {OpcionesCSV} [opciones={}] - Opciones de exportación.
  * @returns {string} Contenido CSV generado.
- * @throws {Error} Si `ruta` no es una cadena no vacía.
+ * @throws {ErrorParametros} Si `ruta` no es una cadena no vacía.
  *
  * @example
  * exportarCSVArchivo([{ x: 1, y: 2 }], './salida.csv', { separador: ';' });
  */
 export function exportarCSVArchivo(tabla, ruta, opciones = {}) {
   if (typeof ruta !== 'string' || ruta.length === 0) {
-    throw new Error('La ruta del archivo CSV debe ser una cadena no vacía');
+    throw new ErrorParametros('La ruta del archivo CSV debe ser una cadena no vacía');
   }
 
   const contenido = exportarCSV(tabla, opciones);
