@@ -15,15 +15,17 @@
  * @returns {void} No devuelve ningún valor.
  * @throws {Error} Si los datos no son un array, están vacíos o contienen valores que no son números finitos.
  */
+import { ErrorParametros, ErrorTamano } from '../core/errores.js';
+
 function validarDatos(datos) {
   if (!Array.isArray(datos)) {
-    throw new Error('Los datos deben ser un array');
+    throw new ErrorParametros('Los datos deben ser un array');
   }
   if (datos.length === 0) {
-    throw new Error('El array de datos no puede estar vacío');
+    throw new ErrorTamano('El array de datos no puede estar vacío');
   }
   if (!datos.every(d => typeof d === 'number' && !isNaN(d) && isFinite(d))) {
-    throw new Error('Todos los elementos deben ser números finitos');
+    throw new ErrorParametros('Todos los elementos deben ser números finitos');
   }
 }
 
@@ -61,7 +63,7 @@ export function varianza(datos, poblacional = false) {
   validarDatos(datos);
 
   if (!poblacional && datos.length < 2) {
-    throw new Error('Se necesitan al menos 2 datos para calcular la varianza muestral');
+    throw new ErrorTamano('Se necesitan al menos 2 datos para calcular la varianza muestral');
   }
 
   const mediaVal = media(datos);
