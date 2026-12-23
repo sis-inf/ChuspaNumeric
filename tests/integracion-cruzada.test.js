@@ -77,7 +77,7 @@ const verificarFallo = (ejecutar, esperado) => {
 
   if (esperado.resultadoNoFinito) {
     expect(typeof retorno.resultado).toBe('number');
-    expect(Number.isFinite(retorno.resultado)).toBe(false);
+    expect(esFinito(retorno.resultado)).toBe(false);
     return;
   }
 
