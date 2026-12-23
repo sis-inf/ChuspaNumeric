@@ -23,20 +23,6 @@ const existeEsm = existsSync(archivoEsm);
 const existeCjs = existsSync(archivoCjs);
 const existeUmd = Boolean(archivoUmd);
 
-function verificarBundle(existe, nombre) {
-  if (!existsSync(distDir)) {
-    throw new Error(
-      'No existe la carpeta dist/. Ejecuta "npm run build" antes de validar los bundles.'
-    );
-  }
-
-  if (!existe) {
-    throw new Error(
-      `No se encontró el bundle ${nombre}. Ejecuta "npm run build".`
-    );
-  }
-}
-
 if (!existsSync(distDir)) {
   console.warn(
     'No existe la carpeta dist/. Ejecuta "npm run build" antes de validar los bundles.'
