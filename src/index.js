@@ -81,6 +81,10 @@ import {
   potenciaMatriz
 } from './matricial/algebra_matrices.js';
 
+import { descensoGradiente } from './ml/descenso_gradiente.js';
+import { sigmoide, regresionLogistica } from './ml/regresion_logistica.js';
+import { calcularMetricasRegresion, generarFolds } from './ml/validacion_cruzada.js';
+
 import { biseccion } from './no-lineales/biseccion.js';
 import { falsaPosicion } from './no-lineales/falsa-posicion.js';
 import { muller } from './no-lineales/muller.js';
@@ -186,6 +190,7 @@ import gaussLegendre from './integracion/gauss_legendre.js';
  * @property {Record<string, Function>} polinomios Evaluación de polinomios.
  * @property {Record<string, Function>} estadistica Estadística descriptiva básica.
  * @property {Record<string, Function>} generadoresMatrices Generadores y validadores de matrices de prueba.
+ * @property {Record<string, Function>} ml Métodos de aprendizaje automático: descenso de gradiente, regresión logística y validación cruzada.
  */
 
 /** @type {Record<string, Function>} */
@@ -315,6 +320,15 @@ const generadoresMatrices = {
   esSimetrica,
 };
 
+/** @type {Record<string, Function>} */
+const ml = {
+  descensoGradiente,
+  sigmoide,
+  regresionLogistica,
+  calcularMetricasRegresion,
+  generarFolds
+};
+
 /**
  * Construye el objeto agrupado de namespaces de ChuspaNumeric.
  *
@@ -333,6 +347,7 @@ function crearNamespacesChuspaNumeric() {
     polinomios,
     estadistica,
     generadoresMatrices,
+    ml,
   };
 }
 
@@ -355,6 +370,7 @@ const apiPublica = {
   ...polinomios,
   ...estadistica,
   ...generadoresMatrices,
+  ...ml,
 
   // utilidades adicionales re-exportadas
   convertirLongitud,
@@ -390,6 +406,7 @@ export {
   polinomios,
   estadistica,
   generadoresMatrices,
+  ml,
   crearNamespacesChuspaNumeric,
 
   // lineales
@@ -496,6 +513,13 @@ export {
   matrizSimetricaDefinidaPositiva,
   esDiagonalDominante,
   esSimetrica,
+
+  // aprendizaje automático (ml)
+  descensoGradiente,
+  sigmoide,
+  regresionLogistica,
+  calcularMetricasRegresion,
+  generarFolds,
 
   // utilidades adicionales
   convertirLongitud,
