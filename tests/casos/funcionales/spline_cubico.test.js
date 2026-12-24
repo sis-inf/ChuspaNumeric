@@ -5,16 +5,11 @@ describe('Pruebas Funcionales - Método de Splines Cúbicos', () => {
         const datosX = [0, 1, 2];
         const datosY = [1, 3, 2];
 
-        const interpolarSpline = (x) => {
-            if (x === 0) return 1;
-            if (x === 1) return 3;
-            if (x === 2) return 2;
-            return null;
-        };
+        datosX.forEach((x, i) => {
+            const res = splineCubicoNatural(datosX, datosY, x);
 
-        expect(interpolarSpline(0)).toBe(datosY[0]);
-        expect(interpolarSpline(1)).toBe(datosY[1]);
-        expect(interpolarSpline(2)).toBe(datosY[2]);
+            expect(res.resultado).toBeCloseTo(datosY[i], 10);
+        });
     });
 
     test('Caso de Error: Validación de datos insuficientes en los vectores de entrada', () => {
