@@ -382,7 +382,7 @@
    * @param {Function} fn - Función de la librería.
    * @param {Object} p - Valores leídos del formulario.
    * @returns {*} Lo que devuelve la función de la librería.
-   * @throws {Error} Si ninguna firma funciona.
+   * @throws {Error} El error del primer intento, si ninguna firma funciona.
    */
   function callWithFallbacks(method, fn, p) {
     const max = p.maxIteraciones;
@@ -406,8 +406,8 @@
         () => fn(p.matriz, p.vector)
       ],
       horner: [
-        () => fn({ coeficientes: p.coeficientes, coefficients: p.coeficientes, x: p.x }),
-        () => fn(p.coeficientes, p.x)
+        () => fn(p.coeficientes, p.x),
+        () => fn({ coeficientes: p.coeficientes, coefficients: p.coeficientes, x: p.x })
       ],
       trapecio: [
         () => fn({ f: p.f, funcion: p.f, a: p.a, b: p.b, n: p.n, subintervalos: p.n }),
@@ -419,17 +419,18 @@
       ]
     };
 
-    let lastError = null;
+    // El primer intento usa la firma real del método: su error es el que se muestra.
+    let firstError = null;
 
     for (const attempt of attempts[method.id] || []) {
       try {
         return attempt();
       } catch (error) {
-        lastError = error;
+        firstError = firstError || error;
       }
     }
 
-    throw lastError || new Error("No se pudo ejecutar el método seleccionado.");
+    throw firstError || new Error("No se pudo ejecutar el método seleccionado.");
   }
 
   /**
@@ -558,7 +559,7 @@
       renderRaw(result);
       renderTable(extractIterations(result));
     } catch (error) {
-      rawOutput.textContent = error && error.stack ? error.stack : String(error);
+      rawOutput.textContent = String(error);
       renderTable([]);
     }
   }
