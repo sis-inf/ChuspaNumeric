@@ -1,39 +1,38 @@
 /**
- * @file Playground de ChuspaNumeric: formulario para elegir un método, cargar
- * parámetros y ver el resultado y la tabla de iteraciones.
+ * @file Playground de ChuspaNumeric.
+ * Formulario para elegir un método, cargar parámetros y mostrar
+ * el resultado y la tabla de iteraciones.
  *
- * Se carga como script clásico desde index.html, por eso no usa export de ESM.
- * Las funciones que no dependen del DOM se publican así:
- *   - En el navegador: window.ChuspaNumericPlayground
- *   - En entornos CommonJS (bundlers que definen module): module.exports
- * La interfaz solo se arma si existe document.
+ * Se carga como script clásico desde index.html.
+ *
+ * Publicación:
+ * - Navegador: window.ChuspaNumericPlayground
+ * - CommonJS: module.exports
  */
-/* global window, document, module */
 (function () {
   "use strict";
 
   /**
-   * Campo del formulario de un método.
-   *
    * @typedef {Object} CampoMetodo
-   * @property {string} name - Nombre del parámetro (también id del input).
-   * @property {string} label - Texto de la etiqueta.
-   * @property {"number"|"expression"|"json"} type - Cómo se lee el valor.
-   * @property {string} value - Valor de ejemplo.
-   * @property {boolean} [wide] - Si ocupa todo el ancho del formulario.
+   * @property {string} name
+   * @property {string} label
+   * @property {"number"|"expression"|"json"} type
+   * @property {string} value
+   * @property {boolean} [wide]
    */
 
   /**
-   * Método disponible en el playground.
-   *
    * @typedef {Object} MetodoPlayground
-   * @property {string} id - Identificador interno, por ejemplo 'biseccion'.
-   * @property {string} label - Nombre que se muestra.
-   * @property {string} category - Categoría del método.
-   * @property {string[]} exports - Nombres con los que se busca la función en la librería.
-   * @property {string} description - Descripción breve.
-   * @property {CampoMetodo[]} fields - Campos del formulario.
+   * @property {string} id
+   * @property {string} label
+   * @property {string} category
+   * @property {string[]} exports
+   * @property {string} description
+   * @property {CampoMetodo[]} fields
    */
+
+  const DEFAULT_MAX_ITER = 50;
+  const DEFAULT_TIMEOUT_MS = 30000;
 
   /** @type {MetodoPlayground[]} */
   const methods = [
@@ -86,8 +85,20 @@
       exports: ["gauss"],
       description: "Resuelve un sistema lineal Ax = b.",
       fields: [
-        { name: "matriz", label: "Matriz A", type: "json", wide: true, value: "[[2,1,-1],[-3,-1,2],[-2,1,2]]" },
-        { name: "vector", label: "Vector b", type: "json", wide: true, value: "[8,-11,-3]" }
+        {
+          name: "matriz",
+          label: "Matriz A",
+          type: "json",
+          wide: true,
+          value: "[[2,1,-1],[-3,-1,2],[-2,1,2]]"
+        },
+        {
+          name: "vector",
+          label: "Vector b",
+          type: "json",
+          wide: true,
+          value: "[8,-11,-3]"
+        }
       ]
     },
     {
@@ -97,7 +108,13 @@
       exports: ["evaluarHorner"],
       description: "Evalúa un polinomio en un punto usando el esquema de Horner.",
       fields: [
-        { name: "coeficientes", label: "Coeficientes", type: "json", wide: true, value: "[2,-6,2,-1]" },
+        {
+          name: "coeficientes",
+          label: "Coeficientes",
+          type: "json",
+          wide: true,
+          value: "[2,-6,2,-1]"
+        },
         { name: "x", label: "x", type: "number", value: "3" }
       ]
     },
@@ -131,7 +148,46 @@
   ];
 
   /**
-   * Funciones que no dependen del DOM, publicadas para usarlas desde otros scripts.
+   * Convierte la notación ^ en **.
+   * @param {string} expression
+   * @returns {string}
+   */
+  function normalizeExpression(expression) {
+    return String(expression).replace(/\^/g, "**");
+  }
+
+  /**
+   * Compila una expresión matemática en una función.
+   * @param {string} expression
+   * @returns {(x: number, y?: number) => number}
+   */
+  function compileExpression(expression) {
+    const normalized = normalizeExpression(expression);
+
+    return new Function(
+      "x",
+      "y",
+      `
+        "use strict";
+
+        const sin = Math.sin;
+        const cos = Math.cos;
+        const tan = Math.tan;
+        const exp = Math.exp;
+        const log = Math.log;
+        const sqrt = Math.sqrt;
+        const abs = Math.abs;
+        const pow = Math.pow;
+        const pi = Math.PI;
+        const e = Math.E;
+
+        return (${normalized});
+      `
+    );
+  }
+
+  /**
+   * Funciones disponibles para otros scripts.
    */
   const api = {
     methods,
@@ -149,7 +205,7 @@
     window.ChuspaNumericPlayground = api;
   }
 
-  // Sin document (por ejemplo, al importarlo fuera del navegador) no se arma la interfaz.
+  // No construir la interfaz cuando no existe el DOM.
   if (typeof document === "undefined") return;
 
   const methodSelect = document.getElementById("method-select");
@@ -162,9 +218,8 @@
   const bundleStatus = document.getElementById("bundle-status");
 
   /**
-   * Devuelve los objetos globales donde puede estar cargada la librería.
-   *
-   * @returns {Object[]} Objetos de window que existen (ChuspaNumeric y variantes).
+   * Obtiene los objetos globales donde puede estar cargada la librería.
+   * @returns {Object[]}
    */
   function getLibraryRoots() {
     return [
@@ -178,66 +233,28 @@
   }
 
   /**
-   * Muestra si el bundle UMD de la librería está cargado.
-   *
-   * @returns {void}
+   * Actualiza el estado del bundle UMD.
    */
   function updateBundleStatus() {
+    if (!bundleStatus) return;
+
     const roots = getLibraryRoots();
 
     if (roots.length > 0) {
-      bundleStatus.textContent = "Bundle UMD cargado correctamente desde ../dist/chuspanumeric.umd.js.";
+      bundleStatus.textContent =
+        "Bundle UMD cargado correctamente desde ../dist/chuspanumeric.umd.js.";
       bundleStatus.className = "status ok";
     } else {
-      bundleStatus.textContent = "No se detectó el bundle UMD. Verifica que exista dist/chuspanumeric.umd.js.";
+      bundleStatus.textContent =
+        "No se detectó el bundle UMD. Verifica que exista dist/chuspanumeric.umd.js.";
       bundleStatus.className = "status error";
     }
   }
 
   /**
-   * Convierte la notación de potencia ^ en el operador ** de JavaScript.
-   *
-   * @param {string} expression - Expresión escrita por el usuario.
-   * @returns {string} Expresión normalizada.
-   */
-  function normalizeExpression(expression) {
-    return String(expression).replace(/\^/g, "**");
-  }
-
-  /**
-   * Compila una expresión en x e y a una función, con sin, cos, exp, log, sqrt, pi, e, etc.
-   *
-   * @param {string} expression - Expresión, por ejemplo 'x^2 - 2' o 'x + y'.
-   * @returns {(x: number, y?: number) => number} Función que evalúa la expresión.
-   */
-  function compileExpression(expression) {
-    const normalized = normalizeExpression(expression);
-
-    return new Function(
-      "x",
-      "y",
-      `
-      "use strict";
-      const sin = Math.sin;
-      const cos = Math.cos;
-      const tan = Math.tan;
-      const exp = Math.exp;
-      const log = Math.log;
-      const sqrt = Math.sqrt;
-      const abs = Math.abs;
-      const pow = Math.pow;
-      const pi = Math.PI;
-      const e = Math.E;
-      return (${normalized});
-      `
-    );
-  }
-
-  /**
-   * Busca en la librería cargada una función con alguno de los nombres dados.
-   *
-   * @param {string[]} names - Nombres posibles de la función (sin distinguir mayúsculas).
-   * @returns {Function|null} La primera función encontrada, o null.
+   * Busca una función exportada.
+   * @param {string[]} names
+   * @returns {Function|null}
    */
   function findExport(names) {
     const roots = getLibraryRoots();
@@ -252,20 +269,18 @@
   }
 
   /**
-   * Búsqueda recursiva de una función por nombre dentro de un objeto.
-   *
-   * @param {Object} obj - Objeto donde buscar.
-   * @param {string[]} lowerNames - Nombres buscados, en minúsculas.
-   * @param {Set<Object>} visited - Objetos ya visitados (evita ciclos).
-   * @param {number} depth - Profundidad actual; se corta pasando 4.
-   * @returns {Function|null} La función encontrada, o null.
+   * Búsqueda recursiva de funciones exportadas.
    */
   function findInObject(obj, lowerNames, visited, depth) {
     if (!obj || visited.has(obj) || depth > 4) return null;
+
     visited.add(obj);
 
     for (const key of Object.keys(obj)) {
-      if (lowerNames.includes(key.toLowerCase()) && typeof obj[key] === "function") {
+      if (
+        lowerNames.includes(key.toLowerCase()) &&
+        typeof obj[key] === "function"
+      ) {
         return obj[key];
       }
     }
@@ -274,7 +289,13 @@
       const value = obj[key];
 
       if (value && typeof value === "object") {
-        const found = findInObject(value, lowerNames, visited, depth + 1);
+        const found = findInObject(
+          value,
+          lowerNames,
+          visited,
+          depth + 1
+        );
+
         if (found) return found;
       }
     }
@@ -283,35 +304,36 @@
   }
 
   /**
-   * Llena el select con los métodos disponibles.
-   *
-   * @returns {void}
+   * Llena el selector de métodos.
    */
   function populateMethods() {
     methods.forEach((method) => {
       const option = document.createElement("option");
+
       option.value = method.id;
-      option.textContent = `${method.label} — ${method.category}`;
+      option.textContent = ${method.label} — ${method.category};
+
       methodSelect.appendChild(option);
     });
   }
 
   /**
-   * Devuelve el método elegido en el select.
-   *
-   * @returns {MetodoPlayground|undefined} El método, o undefined si no hay ninguno.
+   * Devuelve el método seleccionado.
    */
   function currentMethod() {
-    return methods.find((method) => method.id === methodSelect.value);
+    return methods.find(
+      (method) => method.id === methodSelect.value
+    );
   }
 
   /**
-   * Dibuja los campos del formulario del método elegido, con sus valores de ejemplo.
-   *
-   * @returns {void}
+   * Dibuja los campos del formulario.
    */
   function renderFields() {
     const method = currentMethod();
+
+    if (!method) return;
+
     methodDescription.textContent = method.description;
     paramForm.innerHTML = "";
 
@@ -323,9 +345,10 @@
       label.setAttribute("for", field.name);
       label.textContent = field.label;
 
-      const input = field.type === "json"
-        ? document.createElement("textarea")
-        : document.createElement("input");
+      const input =
+        field.type === "json"
+          ? document.createElement("textarea")
+          : document.createElement("input");
 
       input.id = field.name;
       input.name = field.name;
@@ -345,27 +368,44 @@
   }
 
   /**
-   * Lee los valores del formulario según el tipo de cada campo: number como número,
-   * json parseado y expression compilada a función (más el texto en nombreTexto).
-   *
-   * @param {MetodoPlayground} method - Método cuyos campos se leen.
-   * @returns {Object} Valores por nombre de campo.
-   * @throws {SyntaxError} Si un campo json no es JSON válido.
+   * Lee los valores del formulario.
    */
   function readValues(method) {
     const values = {};
 
     method.fields.forEach((field) => {
       const element = document.getElementById(field.name);
+
+      if (!element) {
+        throw new Error(No se encontró el campo ${field.name}.);
+      }
+
       const value = element.value.trim();
 
       if (field.type === "number") {
-        values[field.name] = Number(value);
+        if (value === "") {
+          throw new Error(El campo ${field.label} es obligatorio.);
+        }
+
+        const number = Number(value);
+
+        if (!Number.isFinite(number)) {
+          throw new Error(El campo ${field.label} debe ser numérico.);
+        }
+
+        values[field.name] = number;
+
       } else if (field.type === "json") {
         values[field.name] = JSON.parse(value);
+
       } else if (field.type === "expression") {
+        if (!value) {
+          throw new Error(La expresión ${field.label} está vacía.);
+        }
+
         values[field.name] = compileExpression(value);
-        values[`${field.name}Texto`] = value;
+        values[${field.name}Texto] = value;
+
       } else {
         values[field.name] = value;
       }
@@ -375,53 +415,163 @@
   }
 
   /**
-   * Ejecuta el método de la librería probando las firmas habituales
-   * (objeto de parámetros o argumentos posicionales) hasta que una funcione.
+   * Valida el límite de iteraciones y la tolerancia.
+   */
+  function validateIterationParameters(p) {
+    const maxIter = p.maxIteraciones === undefined
+      ? DEFAULT_MAX_ITER
+      : p.maxIteraciones;
+
+    if (
+      !Number.isInteger(maxIter) ||
+      maxIter <= 0
+    ) {
+      throw new Error(
+        "Máx. iteraciones debe ser un número entero mayor que cero."
+      );
+    }
+
+    const tolerancia = p.tolerancia;
+
+    if (
+      !Number.isFinite(tolerancia) ||
+      tolerancia <= 0
+    ) {
+      throw new Error(
+        "La tolerancia debe ser un número mayor que cero."
+      );
+    }
+
+    return {
+      maxIter,
+      tolerancia
+    };
+  }
+
+  /**
+   * Ejecuta los métodos utilizando las opciones correctas.
    *
-   * @param {MetodoPlayground} method - Método elegido.
-   * @param {Function} fn - Función de la librería.
-   * @param {Object} p - Valores leídos del formulario.
-   * @returns {*} Lo que devuelve la función de la librería.
-   * @throws {Error} Si ninguna firma funciona.
+   * IMPORTANTE:
+   * La librería recibe maxIter, no maxIteraciones.
+   *
+   * Los métodos de raíces utilizan exclusivamente la firma
+   * basada en objeto de opciones. No se intenta una segunda
+   * llamada posicional que pueda ocultar el error original.
    */
   function callWithFallbacks(method, fn, p) {
-    const max = p.maxIteraciones;
-    const tol = p.tolerancia;
+    if (typeof fn !== "function") {
+      throw new Error("La función del método no es válida.");
+    }
 
+    // Métodos iterativos de raíces.
+    if (
+      method.id === "biseccion" ||
+      method.id === "newton" ||
+      method.id === "secante"
+    ) {
+      const { maxIter, tolerancia } =
+        validateIterationParameters(p);
+
+      if (method.id === "biseccion") {
+        if (
+          !Number.isFinite(p.a) ||
+          !Number.isFinite(p.b) ||
+          p.a >= p.b
+        ) {
+          throw new Error(
+            "Intervalo inválido: el extremo a debe ser menor que el extremo b."
+          );
+        }
+
+        return fn({
+          f: p.f,
+          a: p.a,
+          b: p.b,
+          tolerancia,
+          maxIter,
+          timeoutMs: DEFAULT_TIMEOUT_MS
+        });
+      }
+
+      if (method.id === "newton") {
+        return fn({
+          f: p.f,
+          df: p.df,
+          x0: p.x0,
+          tolerancia,
+          maxIter,
+          timeoutMs: DEFAULT_TIMEOUT_MS
+        });
+      }
+
+      return fn({
+        f: p.f,
+        x0: p.x0,
+        x1: p.x1,
+        tolerancia,
+        maxIter,
+        timeoutMs: DEFAULT_TIMEOUT_MS
+      });
+    }
+
+    // Los demás métodos conservan sus llamadas habituales.
     const attempts = {
-      biseccion: [
-        () => fn({ f: p.f, funcion: p.f, a: p.a, b: p.b, tolerancia: tol, maxIteraciones: max }),
-        () => fn(p.f, p.a, p.b, tol, max)
-      ],
-      newton: [
-        () => fn({ f: p.f, funcion: p.f, df: p.df, derivada: p.df, x0: p.x0, tolerancia: tol, maxIteraciones: max }),
-        () => fn(p.f, p.df, p.x0, tol, max)
-      ],
-      secante: [
-        () => fn({ f: p.f, funcion: p.f, x0: p.x0, x1: p.x1, tolerancia: tol, maxIteraciones: max }),
-        () => fn(p.f, p.x0, p.x1, tol, max)
-      ],
       gauss: [
-        () => fn({ matriz: p.matriz, vector: p.vector, A: p.matriz, b: p.vector }),
+        () => fn({
+          matriz: p.matriz,
+          vector: p.vector,
+          A: p.matriz,
+          b: p.vector
+        }),
         () => fn(p.matriz, p.vector)
       ],
+
       horner: [
-        () => fn({ coeficientes: p.coeficientes, coefficients: p.coeficientes, x: p.x }),
+        () => fn({
+          coeficientes: p.coeficientes,
+          coefficients: p.coeficientes,
+          x: p.x
+        }),
         () => fn(p.coeficientes, p.x)
       ],
+
       trapecio: [
-        () => fn({ f: p.f, funcion: p.f, a: p.a, b: p.b, n: p.n, subintervalos: p.n }),
+        () => fn({
+          f: p.f,
+          funcion: p.f,
+          a: p.a,
+          b: p.b,
+          n: p.n,
+          subintervalos: p.n
+        }),
         () => fn(p.f, p.a, p.b, p.n)
       ],
+
       eulerMejorado: [
-        () => fn({ f: p.f, funcion: p.f, x0: p.x0, y0: p.y0, h: p.h, n: p.n, pasos: p.n }),
+        () => fn({
+          f: p.f,
+          funcion: p.f,
+          x0: p.x0,
+          y0: p.y0,
+          h: p.h,
+          n: p.n,
+          pasos: p.n
+        }),
         () => fn(p.f, p.x0, p.y0, p.h, p.n)
       ]
     };
 
+    const methodAttempts = attempts[method.id];
+
+    if (!methodAttempts) {
+      throw new Error(
+        No hay una configuración de ejecución para ${method.id}.
+      );
+    }
+
     let lastError = null;
 
-    for (const attempt of attempts[method.id] || []) {
+    for (const attempt of methodAttempts) {
       try {
         return attempt();
       } catch (error) {
@@ -429,14 +579,13 @@
       }
     }
 
-    throw lastError || new Error("No se pudo ejecutar el método seleccionado.");
+    throw lastError || new Error(
+      "No se pudo ejecutar el método seleccionado."
+    );
   }
 
   /**
-   * Obtiene la tabla de iteraciones de un resultado, sea cual sea su forma.
-   *
-   * @param {*} result - Resultado devuelto por un método.
-   * @returns {Object[]} Lista de iteraciones, o [] si no hay.
+   * Extrae las iteraciones de un resultado.
    */
   function extractIterations(result) {
     if (Array.isArray(result)) return result;
@@ -452,12 +601,16 @@
     ];
 
     for (const key of keys) {
-      if (result && Array.isArray(result[key])) return result[key];
+      if (result && Array.isArray(result[key])) {
+        return result[key];
+      }
     }
 
     if (result && result.resultado) {
       for (const key of keys) {
-        if (Array.isArray(result.resultado[key])) return result.resultado[key];
+        if (Array.isArray(result.resultado[key])) {
+          return result.resultado[key];
+        }
       }
     }
 
@@ -465,16 +618,16 @@
   }
 
   /**
-   * Muestra el resultado completo como JSON (las funciones aparecen como [Function]).
-   *
-   * @param {*} result - Resultado a mostrar.
-   * @returns {void}
+   * Muestra el resultado como JSON.
    */
   function renderRaw(result) {
     rawOutput.textContent = JSON.stringify(
       result,
       function (_key, value) {
-        if (typeof value === "function") return "[Function]";
+        if (typeof value === "function") {
+          return "[Function]";
+        }
+
         return value;
       },
       2
@@ -482,10 +635,7 @@
   }
 
   /**
-   * Dibuja la tabla de iteraciones (una columna por clave de la primera fila).
-   *
-   * @param {Object[]} iterations - Filas de la tabla.
-   * @returns {void}
+   * Dibuja la tabla de iteraciones.
    */
   function renderTable(iterations) {
     const thead = table.querySelector("thead");
@@ -498,7 +648,9 @@
       const row = document.createElement("tr");
       const cell = document.createElement("td");
 
-      cell.textContent = "El resultado no incluye una tabla de iteraciones.";
+      cell.textContent =
+        "El resultado no incluye una tabla de iteraciones.";
+
       row.appendChild(cell);
       tbody.appendChild(row);
 
@@ -523,9 +675,10 @@
         const cell = document.createElement("td");
         const value = item[column];
 
-        cell.textContent = typeof value === "object"
-          ? JSON.stringify(value)
-          : String(value);
+        cell.textContent =
+          typeof value === "object" && value !== null
+            ? JSON.stringify(value)
+            : String(value);
 
         row.appendChild(cell);
       });
@@ -535,18 +688,26 @@
   }
 
   /**
-   * Ejecuta el método elegido con los valores del formulario y muestra el resultado.
-   * Si algo falla, muestra el error en la salida.
-   *
-   * @returns {void}
+   * Ejecuta el método seleccionado.
    */
   function runSelectedMethod() {
     const method = currentMethod();
+
+    if (!method) {
+      rawOutput.textContent = "Selecciona un método.";
+      renderTable([]);
+      return;
+    }
+
     const fn = findExport(method.exports);
 
     if (!fn) {
       const names = method.exports.join(", ");
-      rawOutput.textContent = `No se encontró el método exportado para "${method.label}". Nombres buscados: ${names}.`;
+
+      rawOutput.textContent =
+        `No se encontró el método exportado para "${method.label}". ` +
+        Nombres buscados: ${names}.;
+
       renderTable([]);
       return;
     }
@@ -557,43 +718,51 @@
 
       renderRaw(result);
       renderTable(extractIterations(result));
+
     } catch (error) {
-      rawOutput.textContent = error && error.stack ? error.stack : String(error);
+      rawOutput.textContent =
+        error && error.stack
+          ? error.stack
+          : String(error);
+
       renderTable([]);
     }
   }
 
   /**
-   * Vuelve a cargar los valores de ejemplo del método elegido y limpia la salida.
-   *
-   * @returns {void}
+   * Vuelve a cargar los valores de ejemplo.
    */
   function loadExample() {
     renderFields();
-    rawOutput.textContent = "Ejemplo cargado. Presiona Ejecutar.";
+
+    rawOutput.textContent =
+      "Ejemplo cargado. Presiona Ejecutar.";
+
     renderTable([]);
   }
 
+  // Eventos de la interfaz.
   methodSelect.addEventListener("change", loadExample);
   runButton.addEventListener("click", runSelectedMethod);
   exampleButton.addEventListener("click", loadExample);
 
+  // Inicialización.
   populateMethods();
   renderFields();
   updateBundleStatus();
+
 })();
 
 /**
- * Carga comparacion.js, que agrega el panel de comparación lado a lado.
- * Solo corre en el navegador.
- *
- * @returns {void}
+ * Carga comparacion.js para el panel de comparación.
  */
 (function cargarComparacionLadoALado() {
   if (typeof document === "undefined") return;
 
-  const script = document.createElement('script');
-  script.src = './comparacion.js';
+  const script = document.createElement("script");
+
+  script.src = "./comparacion.js";
   script.defer = true;
+
   document.body.appendChild(script);
 })();
