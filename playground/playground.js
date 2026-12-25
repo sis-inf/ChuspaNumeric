@@ -205,12 +205,34 @@
   }
 
   /**
+   * Comprueba que la expresión solo tenga números, x, y, operadores, paréntesis, comas
+   * y las funciones y constantes de compileExpression. Lo demás se rechaza (nombres
+   * globales, acceso a propiedades, textos), porque se ejecutaría como código.
+   *
+   * @param {string} expression - Expresión escrita por el usuario.
+   * @returns {void}
+   * @throws {SyntaxError} Si la expresión contiene algo no permitido.
+   */
+  function validateExpression(expression) {
+    const allowed = /(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|\b(?:x|y|sin|cos|tan|exp|log|sqrt|abs|pow|pi|e)\b|[-+*/%^(),\s]/g;
+
+    if (String(expression).replace(allowed, "") !== "") {
+      throw new SyntaxError(
+        "Expresión inválida: solo se permiten números, x, y, + - * / % ^, paréntesis, sin, cos, tan, exp, log, sqrt, abs, pow, pi y e."
+      );
+    }
+  }
+
+  /**
    * Compila una expresión en x e y a una función, con sin, cos, exp, log, sqrt, pi, e, etc.
    *
    * @param {string} expression - Expresión, por ejemplo 'x^2 - 2' o 'x + y'.
    * @returns {(x: number, y?: number) => number} Función que evalúa la expresión.
+   * @throws {SyntaxError} Si la expresión contiene algo no permitido o está mal escrita.
    */
   function compileExpression(expression) {
+    validateExpression(expression);
+
     const normalized = normalizeExpression(expression);
 
     return new Function(
