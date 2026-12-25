@@ -390,15 +390,15 @@
 
     const attempts = {
       biseccion: [
-        () => fn({ f: p.f, funcion: p.f, a: p.a, b: p.b, tolerancia: tol, maxIteraciones: max }),
+        () => fn({ f: p.f, funcion: p.f, a: p.a, b: p.b, tolerancia: tol, maxIter: max }),
         () => fn(p.f, p.a, p.b, tol, max)
       ],
       newton: [
-        () => fn({ f: p.f, funcion: p.f, df: p.df, derivada: p.df, x0: p.x0, tolerancia: tol, maxIteraciones: max }),
+        () => fn({ f: p.f, funcion: p.f, df: p.df, derivada: p.df, x0: p.x0, tolerancia: tol, maxIter: max }),
         () => fn(p.f, p.df, p.x0, tol, max)
       ],
       secante: [
-        () => fn({ f: p.f, funcion: p.f, x0: p.x0, x1: p.x1, tolerancia: tol, maxIteraciones: max }),
+        () => fn({ f: p.f, funcion: p.f, x0: p.x0, x1: p.x1, tolerancia: tol, maxIter: max }),
         () => fn(p.f, p.x0, p.x1, tol, max)
       ],
       gauss: [
