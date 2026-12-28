@@ -1,0 +1,45 @@
+Issue: #2055
+Ejecutor: Howbiie
+Fecha: 2026-12-27 21:05:48 -04:00
+
+--- SISTEMA OPERATIVO ---
+
+
+Caption        : Microsoft Windows 11 Home
+Version        : 10.0.26300
+BuildNumber    : 26300
+OSArchitecture : 64 bits
+
+
+
+
+
+--- PROCESADOR ---
+
+
+Name                      : AMD Ryzen 7 7445HS w/ Radeon 740M Graphics
+NumberOfCores             : 6
+NumberOfLogicalProcessors : 12
+
+
+
+
+
+--- MEMORIA RAM ---
+RAM instalada: 15.23 GB
+
+--- VERSIONES ---
+Node.js:
+v24.21.0
+npm:
+11.19.0
+Git:
+git version 2.55.0.windows.5
+
+--- RAMA Y SHA ---
+test/ejecucion-rendimiento-numeric
+d42636300d4a68d23f5966497861d52ac1b70e26
+d426363
+
+--- COMPARACION CON DEV ---
+0	0

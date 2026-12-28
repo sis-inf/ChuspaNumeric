@@ -1,0 +1,32 @@
+Caso: NUM-PERF-11
+Fecha: 2026-12-27 21:15:24 -04:00
+SHA: d42636300d4a68d23f5966497861d52ac1b70e26
+
+COMANDO EJECUTADO:
+node --input-type=module -e '
+import { matrizIdentidad } from "./src/utils/generadores_matrices.js";
+import { desdeArreglo } from "./src/utils/matriz_typed.js";
+import { integracionMonteCarlo } from "./src/integracion/monte_carlo.js";
+let t0 = performance.now();
+const T = desdeArreglo(matrizIdentidad(1000));
+console.log(`identidad_1000x1000 longitud=${T.datos.length} tiempo_ms=${(performance.now() - t0).toFixed(0)}`);
+const r = integracionMonteCarlo(x => Math.exp(-x * x), 0, 1, 1000000);
+console.log(`montecarlo_1e6 resultado=${r.resultado.toFixed(4)} esperado~0.7468 tiempo_ms=${r.meta.tiempo_ms}`);'
+
+
+CODIGO DEL PLAN:
+node --input-type=module -e '
+import { matrizIdentidad } from "./src/utils/generadores_matrices.js";
+import { desdeArreglo } from "./src/utils/matriz_typed.js";
+import { integracionMonteCarlo } from "./src/integracion/monte_carlo.js";
+let t0 = performance.now();
+const T = desdeArreglo(matrizIdentidad(1000));
+console.log(`identidad_1000x1000 longitud=${T.datos.length} tiempo_ms=${(performance.now() - t0).toFixed(0)}`);
+const r = integracionMonteCarlo(x => Math.exp(-x * x), 0, 1, 1000000);
+console.log(`montecarlo_1e6 resultado=${r.resultado.toFixed(4)} esperado~0.7468 tiempo_ms=${r.meta.tiempo_ms}`);'
+
+
+SALIDA REAL:
+identidad_1000x1000 longitud=1000000 tiempo_ms=48
+montecarlo_1e6 resultado=0.7468 esperado~0.7468 tiempo_ms=91.8687
+Codigo de salida: 0

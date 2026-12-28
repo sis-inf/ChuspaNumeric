@@ -1,0 +1,38 @@
+Caso: NUM-PERF-10
+Fecha: 2026-12-27 21:15:24 -04:00
+SHA: d42636300d4a68d23f5966497861d52ac1b70e26
+
+COMANDO EJECUTADO:
+node --input-type=module -e '
+import { matrizDiagonalDominante } from "./src/utils/generadores_matrices.js";
+import { crearMatrizTyped, desdeArreglo } from "./src/utils/matriz_typed.js";
+import { integracionMonteCarlo } from "./src/integracion/monte_carlo.js";
+const casos = [
+  ["matrizDiagonalDominante(0)", () => matrizDiagonalDominante(0)],
+  ["crearMatrizTyped(0, 3)", () => crearMatrizTyped(0, 3)],
+  ["desdeArreglo([[1, 2], [3]])", () => desdeArreglo([[1, 2], [3]])],
+  ["integracionMonteCarlo(x => x, 0, 1, 1)", () => integracionMonteCarlo(x => x, 0, 1, 1)],
+];
+for (const [nombre, fn] of casos) { try { fn(); console.log(`${nombre} -> NO lanzo`); } catch (e) { console.log(`${nombre} -> ${e.name}`); } }'
+
+
+CODIGO DEL PLAN:
+node --input-type=module -e '
+import { matrizDiagonalDominante } from "./src/utils/generadores_matrices.js";
+import { crearMatrizTyped, desdeArreglo } from "./src/utils/matriz_typed.js";
+import { integracionMonteCarlo } from "./src/integracion/monte_carlo.js";
+const casos = [
+  ["matrizDiagonalDominante(0)", () => matrizDiagonalDominante(0)],
+  ["crearMatrizTyped(0, 3)", () => crearMatrizTyped(0, 3)],
+  ["desdeArreglo([[1, 2], [3]])", () => desdeArreglo([[1, 2], [3]])],
+  ["integracionMonteCarlo(x => x, 0, 1, 1)", () => integracionMonteCarlo(x => x, 0, 1, 1)],
+];
+for (const [nombre, fn] of casos) { try { fn(); console.log(`${nombre} -> NO lanzo`); } catch (e) { console.log(`${nombre} -> ${e.name}`); } }'
+
+
+SALIDA REAL:
+matrizDiagonalDominante(0) -> ErrorDominio
+crearMatrizTyped(0, 3) -> ErrorParametros
+desdeArreglo([[1, 2], [3]]) -> ErrorParametros
+integracionMonteCarlo(x => x, 0, 1, 1) -> ErrorParametros
+Codigo de salida: 0

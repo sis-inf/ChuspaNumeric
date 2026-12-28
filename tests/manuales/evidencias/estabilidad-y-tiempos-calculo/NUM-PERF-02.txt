@@ -1,0 +1,17 @@
+Caso: NUM-PERF-02
+Fecha: 2026-12-27 21:13:08 -04:00
+SHA: d42636300d4a68d23f5966497861d52ac1b70e26
+
+COMANDO EJECUTADO:
+node --input-type=module -e '
+import { matrizSimetricaDefinidaPositiva, esSimetrica } from "./src/utils/generadores_matrices.js";
+const t0 = performance.now();
+const A = matrizSimetricaDefinidaPositiva(100, 42);
+const ms = performance.now() - t0;
+const B = matrizSimetricaDefinidaPositiva(100, 42);
+console.log(`simetrica=${esSimetrica(A)} reproducible=${JSON.stringify(A) === JSON.stringify(B)} tiempo_ms=${ms.toFixed(2)}`);'
+
+
+SALIDA REAL:
+simetrica=true reproducible=true tiempo_ms=4.38
+Codigo de salida: 0

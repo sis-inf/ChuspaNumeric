@@ -1,0 +1,19 @@
+Caso: NUM-PERF-06
+Fecha: 2026-12-27 21:13:51 -04:00
+SHA: d42636300d4a68d23f5966497861d52ac1b70e26
+Repeticiones: 1
+
+COMANDO EJECUTADO:
+node --input-type=module -e '
+import { integracionMonteCarlo } from "./src/integracion/monte_carlo.js";
+const cfg = () => ({ f: ([x, y, z]) => x + y + z, limitesInferiores: [0, 0, 0], limitesSuperiores: [1, 1, 1], nMuestras: 100000, semilla: 42 });
+const r1 = integracionMonteCarlo(cfg());
+const r2 = integracionMonteCarlo(cfg());
+console.log(`resultado=${r1.resultado} error_abs=${Math.abs(r1.resultado - 1.5).toExponential(2)} reproducible=${r1.resultado === r2.resultado} tiempo_ms=${r1.meta.tiempo_ms}`);'
+
+
+SALIDA REAL:
+
+--- Ejecucion 1 de 1 ---
+resultado=1.49911669441581 error_abs=8.83e-4 reproducible=true tiempo_ms=7.314399999999999
+Codigo de salida: 0
