@@ -1,0 +1,26 @@
+Caso: NUM-PERF-07
+Fecha: 2026-12-27 21:13:52 -04:00
+SHA: d42636300d4a68d23f5966497861d52ac1b70e26
+Repeticiones: 1
+
+COMANDO EJECUTADO:
+node --input-type=module -e '
+import { memoizarFuncion } from "./src/utils/memoizar.js";
+let llamadas = 0;
+const costosa = x => { llamadas++; let s = 0; for (let i = 0; i < 200000; i++) s += Math.sin(x + i); return s; };
+let t0 = performance.now();
+for (let k = 0; k < 50; k++) costosa(1.5);
+const sinMemo = performance.now() - t0;
+llamadas = 0;
+const fMemo = memoizarFuncion(costosa);
+t0 = performance.now();
+for (let k = 0; k < 50; k++) fMemo(1.5);
+const conMemo = performance.now() - t0;
+console.log(`sin_memo_ms=${sinMemo.toFixed(1)} con_memo_ms=${conMemo.toFixed(1)} llamadas_reales=${llamadas} estadisticas=${JSON.stringify(fMemo.estadisticas())}`);'
+
+
+SALIDA REAL:
+
+--- Ejecucion 1 de 1 ---
+sin_memo_ms=101.9 con_memo_ms=2.2 llamadas_reales=1 estadisticas={"entradas":1,"evaluacionesReales":1}
+Codigo de salida: 0

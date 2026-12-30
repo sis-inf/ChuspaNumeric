@@ -1,0 +1,19 @@
+Caso: NUM-PERF-03
+Fecha: 2026-12-27 21:13:09 -04:00
+SHA: d42636300d4a68d23f5966497861d52ac1b70e26
+
+COMANDO EJECUTADO:
+node --input-type=module -e '
+import { matrizDiagonalDominante } from "./src/utils/generadores_matrices.js";
+import { desdeArreglo, aArreglo, obtener } from "./src/utils/matriz_typed.js";
+const A = matrizDiagonalDominante(100, 7);
+const t0 = performance.now();
+const T = desdeArreglo(A);
+const B = aArreglo(T);
+const ms = performance.now() - t0;
+console.log(`tipo=${T.datos.constructor.name} longitud=${T.datos.length} identica=${JSON.stringify(A) === JSON.stringify(B)} A[57][13]=${obtener(T, 57, 13) === A[57][13]} tiempo_ms=${ms.toFixed(2)}`);'
+
+
+SALIDA REAL:
+tipo=Float64Array longitud=10000 identica=true A[57][13]=true tiempo_ms=0.92
+Codigo de salida: 0

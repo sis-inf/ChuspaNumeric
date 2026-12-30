@@ -1,0 +1,16 @@
+Caso: NUM-PERF-04
+Fecha: 2026-12-27 21:13:09 -04:00
+SHA: d42636300d4a68d23f5966497861d52ac1b70e26
+
+COMANDO EJECUTADO:
+node --input-type=module -e '
+import { matrizHilbert } from "./src/utils/generadores_matrices.js";
+const t0 = performance.now();
+const H = matrizHilbert(100);
+const ms = performance.now() - t0;
+console.log(`H00=${H[0][0]} H99_99=${H[99][99]} esperado=${1 / 199} finitos=${H.flat().every(Number.isFinite)} tiempo_ms=${ms.toFixed(2)}`);'
+
+
+SALIDA REAL:
+H00=1 H99_99=0.005025125628140704 esperado=0.005025125628140704 finitos=true tiempo_ms=1.06
+Codigo de salida: 0
