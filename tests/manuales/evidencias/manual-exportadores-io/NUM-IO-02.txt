@@ -1,0 +1,4 @@
+$ node --input-type=module -e 'import { exportarJSON } from "./src/io/exportar_json.js"; const j = exportarJSON(2, { metodo: "biseccion", parametros: { a: 0, b: 3 }, iteraciones: [{ n: 1, c: 1.5 }, { n: 2, c: 2.25 }] }); console.log(Object.keys(j).join(",")); console.log(j.metodo, JSON.stringify(j.parametros), j.resultado, j.iteraciones.length); console.log(!Number.isNaN(Date.parse(j.timestamp)));'
+timestamp,metodo,parametros,resultado,iteraciones
+biseccion {"a":0,"b":3} 2 2
+true

@@ -1,0 +1,27 @@
+NUM-SEC-02 — Entradas vacías
+Fecha: 2026-12-23 16:00:15 -0400
+Sistema operativo: Windows 11 Pro 10.0.26300, Git Bash
+Node.js: v22.23.2 | npm: 10.9.8
+Commit probado: 7da176e69cd27fbb5099c48ad2c61a46e01be6fa
+
+$ node --input-type=module -e "import { parsearExpresion } from './src/utils/parser_expresiones.js';
+for (const [expr, x] of [['', 1], ['   \t\n  ', 1]]) {
+  let f;
+  try { f = parsearExpresion(expr); console.log('compila:', JSON.stringify(expr)); }
+  catch (e) { console.log('rechazada al compilar:', JSON.stringify(expr), '->', e.name + ': ' + e.message); continue; }
+  try { console.log('  evalúa en x=' + x + ' ->', f(x)); }
+  catch (e) { console.log('  rechazada al evaluar en x=' + x + ' ->', e.name + ': ' + e.message); }
+}
+console.log('El proceso de Node.js sigue activo.');"
+rechazada al compilar: "" -> Error: parsearExpresion: la expresión no puede estar vacía.
+rechazada al compilar: "   \t\n  " -> Error: parsearExpresion: la expresión no puede estar vacía.
+El proceso de Node.js sigue activo.
+Código de salida: 0
+
+$ node src/cli/trazo-cli.js biseccion --f "" --a 0 --b 3
+Error: Debe proporcionar una expresión con --f.
+Código de salida: 1
+
+$ node src/cli/trazo-cli.js biseccion --f "     " --a 0 --b 3
+Error: ChuspaNumeric.biseccion: f debe devolver números finitos en los extremos. f(0) = undefined, f(3) = undefined.
+Código de salida: 1

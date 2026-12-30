@@ -1,0 +1,19 @@
+Caso: NUM-PERF-01
+Fecha: 2026-12-27 21:13:08 -04:00
+SHA: d42636300d4a68d23f5966497861d52ac1b70e26
+
+COMANDO EJECUTADO:
+node --input-type=module -e '
+import { matrizDiagonalDominante, esDiagonalDominante } from "./src/utils/generadores_matrices.js";
+for (const n of [50, 100]) {
+  const t0 = performance.now();
+  const A = matrizDiagonalDominante(n, 42);
+  const ms = performance.now() - t0;
+  console.log(`n=${n} filas=${A.length} columnas=${A[0].length} dominante=${esDiagonalDominante(A)} tiempo_ms=${ms.toFixed(2)}`);
+}'
+
+
+SALIDA REAL:
+n=50 filas=50 columnas=50 dominante=true tiempo_ms=0.72
+n=100 filas=100 columnas=100 dominante=true tiempo_ms=2.72
+Codigo de salida: 0

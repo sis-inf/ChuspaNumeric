@@ -1,0 +1,1 @@
+ErrorParametros: El parámetro 'puntos' debe ser un array con al menos tres pares [xi, yi].

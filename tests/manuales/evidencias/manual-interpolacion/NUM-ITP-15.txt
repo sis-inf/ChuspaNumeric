@@ -1,0 +1,1 @@
+{"resultado":9,"warnings":["x=3 está fuera del rango de los nodos [0, 2]: se extrapola con el polinomio interpolante y el resultado puede ser poco fiable."]}

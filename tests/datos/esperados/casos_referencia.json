@@ -6,7 +6,8 @@
     "b": 2,
     "tolerancia": 1e-10,
     "maxIter": 200,
-    "tolerancia": 1e-9, "esperado": 1.4142135623730951
+    "tolerancia": 1e-9,
+    "esperado": 1.4142135623730951
   },
   {
     "metodo": "falsaPosicion",
@@ -15,7 +16,8 @@
     "b": 2,
     "tolerancia": 1e-10,
     "maxIter": 200,
-    "tolerancia": 1e-9, "esperado": 1.4142135623730951
+    "tolerancia": 1e-9,
+    "esperado": 1.4142135623730951
   },
   {
     "metodo": "newtonRaphson",
@@ -24,7 +26,8 @@
     "x0": 1.5,
     "tolerancia": 1e-10,
     "maxIter": 100,
-    "tolerancia": 1e-9, "esperado": 1.4142135623730951
+    "tolerancia": 1e-9,
+    "esperado": 1.4142135623730951
   },
   {
     "metodo": "secante",
@@ -33,7 +36,8 @@
     "x1": 2,
     "tolerancia": 1e-10,
     "maxIter": 100,
-    "tolerancia": 1e-9, "esperado": 1.4142135623730951
+    "tolerancia": 1e-9,
+    "esperado": 1.4142135623730951
   },
   {
     "metodo": "trapecio",
@@ -41,21 +45,24 @@
     "a": 0,
     "b": 1,
     "n": 20,
-    "tolerancia": 1e-9, "esperado": 0.5
+    "tolerancia": 1e-9,
+    "esperado": 0.5
   },
   {
     "metodo": "simpson13",
     "f": "x * x",
     "a": 0,
     "b": 1,
-    "tolerancia": 1e-9, "esperado": 0.3333333333333333
+    "tolerancia": 1e-9,
+    "esperado": 0.3333333333333333
   },
   {
     "metodo": "simpson38",
     "f": "x * x",
     "a": 0,
     "b": 1,
-    "tolerancia": 1e-9, "esperado": 0.3333333333333333
+    "tolerancia": 1e-9,
+    "esperado": 0.3333333333333333
   },
   {
     "metodo": "simpsonCompuesto",
@@ -63,29 +70,49 @@
     "a": 0,
     "b": 1,
     "n": 10,
-    "tolerancia": 1e-9, "esperado": 0.3333333333333333
+    "tolerancia": 1e-9,
+    "esperado": 0.3333333333333333
   },
   {
     "metodo": "lagrange",
-    "puntos": [[0, 1], [1, 3], [2, 7]],
+    "puntos": [
+      [0, 1],
+      [1, 3],
+      [2, 7]
+    ],
     "x": 1.5,
-    "tolerancia": 1e-9, "esperado": 4.75
+    "tolerancia": 1e-9,
+    "esperado": 4.75
   },
   {
     "metodo": "gaussJordan",
-    "A": [[2, 1, -1], [-3, -1, 2], [-2, 1, 2]],
+    "A": [
+      [2, 1, -1],
+      [-3, -1, 2],
+      [-2, 1, 2]
+    ],
     "vector": [8, -11, -3],
-    "tolerancia": 1e-9, "esperado": [2, 3, -1]
+    "tolerancia": 1e-9,
+    "esperado": [2, 3, -1]
   },
   {
     "metodo": "det2x2",
-    "A": [[1, 2], [3, 4]],
-    "tolerancia": 1e-9, "esperado": -2
+    "A": [
+      [1, 2],
+      [3, 4]
+    ],
+    "tolerancia": 1e-9,
+    "esperado": -2
   },
   {
     "metodo": "det3x3",
-    "A": [[6, 1, 1], [4, -2, 5], [2, 8, 7]],
-    "tolerancia": 1e-9, "esperado": -306
+    "A": [
+      [6, 1, 1],
+      [4, -2, 5],
+      [2, 8, 7]
+    ],
+    "tolerancia": 1e-9,
+    "esperado": -306
   },
   {
     "categoria": "polinomio",

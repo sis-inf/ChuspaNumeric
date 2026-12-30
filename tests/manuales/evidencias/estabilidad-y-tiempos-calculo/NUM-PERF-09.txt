@@ -1,0 +1,30 @@
+Caso: NUM-PERF-09
+Fecha: 2026-12-27 21:15:24 -04:00
+SHA: d42636300d4a68d23f5966497861d52ac1b70e26
+
+COMANDO EJECUTADO:
+node tmp-perf-09.mjs
+
+CODIGO DEL PLAN:
+import { ejecutarParalelo } from "./src/utils/ejecutar_paralelo.js";
+
+try {
+  await ejecutarParalelo([1], () => { throw new RangeError("fallo controlado"); });
+  console.log("tarea_fallida -> NO lanzo");
+} catch (e) {
+  console.log(`tarea_fallida -> ${e.name}: ${e.message}`);
+}
+try {
+  await ejecutarParalelo([1, 2], (x) => x, { maxWorkers: 0 });
+  console.log("maxWorkers=0 -> NO lanzo");
+} catch (e) {
+  console.log(`maxWorkers=0 -> ${e.name}`);
+}
+console.log(`lista_vacia -> ${JSON.stringify(await ejecutarParalelo([], (x) => x))}`);
+
+
+SALIDA REAL:
+tarea_fallida -> RangeError: fallo controlado
+maxWorkers=0 -> Error
+lista_vacia -> []
+Codigo de salida: 0

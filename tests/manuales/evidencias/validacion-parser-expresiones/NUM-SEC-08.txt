@@ -1,0 +1,18 @@
+NUM-SEC-08 — Inyección de HTML en el Playground
+Fecha: 2026-12-23 16:03:39 -0400
+Sistema operativo: Windows 11 Pro 10.0.26300
+Navegador: Google Chrome 159.0.8154.113
+Node.js: v22.23.2 | npm: 10.9.8
+Commit probado: 7da176e69cd27fbb5099c48ad2c61a46e01be6fa
+Página: playground/index.html abierta como file:/// tras npm run build
+Método: Bisección, a = 1, b = 2, tolerancia = 0.0001, máx. iteraciones = 50
+
+f(x) = <script>alert('xss')</script>   (NUM-SEC-08-a.png)
+Salida en Resultado: SyntaxError: Unexpected token '<'
+Ventanas alert abiertas: 0
+Nodos en el DOM antes y después de Ejecutar: 3 script y 0 img / 3 script y 0 img
+
+f(x) = <img src=x onerror=alert('xss')>   (NUM-SEC-08-b.png)
+Salida en Resultado: SyntaxError: Unexpected token '<'
+Ventanas alert abiertas: 0
+Nodos en el DOM antes y después de Ejecutar: 3 script y 0 img / 3 script y 0 img

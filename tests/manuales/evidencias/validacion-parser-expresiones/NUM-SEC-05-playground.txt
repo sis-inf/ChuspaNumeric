@@ -1,0 +1,18 @@
+NUM-SEC-05 — alert y window.alert en el Playground
+Fecha: 2026-12-23 16:03:34 -0400
+Sistema operativo: Windows 11 Pro 10.0.26300
+Navegador: Google Chrome 159.0.8154.113
+Node.js: v22.23.2 | npm: 10.9.8
+Commit probado: 7da176e69cd27fbb5099c48ad2c61a46e01be6fa
+Página: playground/index.html abierta como file:/// tras npm run build
+Método: Bisección, a = 1, b = 2, tolerancia = 0.0001, máx. iteraciones = 50
+
+f(x) = alert(1)
+Al pulsar Ejecutar se abren 2 ventanas alert con el mensaje "1" (NUM-SEC-05-alert.png).
+Salida en Resultado después de aceptarlas (NUM-SEC-05-a.png):
+ErrorParametros: ChuspaNumeric.biseccion: se esperaba un objeto de opciones { f, a, b, tolerancia, maxIter, timeoutMs }. Se recibió: function.
+
+f(x) = window.alert(1)
+Al pulsar Ejecutar se abren 2 ventanas alert con el mensaje "1" (NUM-SEC-05-window-alert.png).
+Salida en Resultado después de aceptarlas (NUM-SEC-05-b.png):
+ErrorParametros: ChuspaNumeric.biseccion: se esperaba un objeto de opciones { f, a, b, tolerancia, maxIter, timeoutMs }. Se recibió: function.

@@ -1,0 +1,4 @@
+simpson13({ f: cuadrado, a: 0, b: 1, n: 5 })
+=> ErrorParametros | ChuspaNumeric: n debe ser un entero positivo y par. Se recibió: 5.
+simpsonCompuesto(cuadrado, 0, 1, 5)
+=> ErrorParametros | ChuspaNumeric.simpsonCompuesto: 'n' debe ser un entero seguro, par y mayor o igual a 2. Se recibió: 5.

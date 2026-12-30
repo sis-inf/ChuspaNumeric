@@ -1,0 +1,5 @@
+$ node --input-type=module -e 'import { exportarCSV } from "./src/io/exportar_csv.js"; const t = [{ nombre: "a;b", nota: "x,y", cita: "dijo \"hola\"" }]; console.log(exportarCSV(t, { separador: ";" })); console.log("---"); console.log(exportarCSV(t, { encabezado: false }));'
+nombre;nota;cita
+"a;b";x,y;"dijo ""hola"""
+---
+a;b,"x,y","dijo ""hola"""

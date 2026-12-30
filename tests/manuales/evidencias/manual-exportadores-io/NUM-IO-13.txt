@@ -1,0 +1,3 @@
+$ node --input-type=module -e 'import { exportarMarkdown } from "./src/io/exportar_markdown.js"; import { exportarCSV } from "./src/io/exportar_csv.js"; import { formatearTablaIteraciones } from "./src/utils/tabla_resultado.js"; try { exportarMarkdown(null); } catch (e) { console.log(e.message); } console.log(JSON.stringify(exportarCSV(null)), JSON.stringify(formatearTablaIteraciones("texto")));'
+exportarMarkdown: resultado debe ser un objeto válido de ChuspaNumeric.
+"" ""

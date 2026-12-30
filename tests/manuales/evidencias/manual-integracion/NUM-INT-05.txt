@@ -1,0 +1,6 @@
+simpsonAdaptativo({ f: Math.sin, a: 0, b: Math.PI, tolerancia: 1e-8 })
+=> {"resultado":1.999999999997953,"convergio":true}
+romberg({ f: Math.sin, a: 0, b: Math.PI })
+=> {"resultado":2.000000000001321,"convergio":true}
+gaussLegendre(Math.sin, 0, Math.PI, 5)
+=> {"resultado":2.000000110284472,"convergio":true}

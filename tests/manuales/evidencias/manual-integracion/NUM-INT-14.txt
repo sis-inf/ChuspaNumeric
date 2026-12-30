@@ -1,0 +1,2 @@
+simpson38({ f: cuadrado, a: 0, b: 1, n: 10 })
+=> ErrorParametros | ChuspaNumeric: 'n' debe ser múltiplo de 3. Se recibió: 10.

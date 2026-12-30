@@ -1,0 +1,6 @@
+trapecio({ f: 'x^2', a: 0, b: 1, n: 10 })
+=> ErrorParametros | ChuspaNumeric: 'f' debe ser una función. Se recibió: string.
+trapecio({ f: (x) => 1 / x, a: 0, b: 1, n: 10 })
+=> ErrorNumerico | ChuspaNumeric.trapecio: f(0) debe ser un número finito.
+gaussLegendre(cuadrado, 0, 1, 6)
+=> ErrorParametros | ChuspaNumeric.gaussLegendre: 'puntos' debe ser 2, 3, 4 o 5, se recibió 6

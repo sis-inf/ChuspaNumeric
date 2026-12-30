@@ -1,0 +1,1 @@
+ErrorParametros: ChuspaNumeric.newtonDD: existen dos o más puntos con el mismo valor de x. Los x deben ser únicos.

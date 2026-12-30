@@ -1,0 +1,25 @@
+Caso: NUM-PERF-05
+Fecha: 2026-12-27 21:13:50 -04:00
+SHA: d42636300d4a68d23f5966497861d52ac1b70e26
+Repeticiones: 3
+
+COMANDO EJECUTADO:
+node --input-type=module -e '
+import { integracionMonteCarlo } from "./src/integracion/monte_carlo.js";
+const r = integracionMonteCarlo(x => x * x, 0, 1, 100000);
+console.log(`resultado=${r.resultado} error_abs=${Math.abs(r.resultado - 1 / 3).toExponential(2)} errorEstandar=${r.errorEstandar} tiempo_ms=${r.meta.tiempo_ms}`);'
+
+
+SALIDA REAL:
+
+--- Ejecucion 1 de 3 ---
+resultado=0.33353972230823936 error_abs=2.06e-4 errorEstandar=0.0009401099195583168 tiempo_ms=10.416
+Codigo de salida: 0
+
+--- Ejecucion 2 de 3 ---
+resultado=0.33295633860799434 error_abs=3.77e-4 errorEstandar=0.0009409067177432266 tiempo_ms=9.712299999999999
+Codigo de salida: 0
+
+--- Ejecucion 3 de 3 ---
+resultado=0.3340635017372769 error_abs=7.30e-4 errorEstandar=0.0009442872755759246 tiempo_ms=9.946100000000001
+Codigo de salida: 0

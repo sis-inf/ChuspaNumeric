@@ -1,0 +1,6 @@
+integracionMonteCarlo(cuadrado, 0, 1, 100000)
+=> {"resultado":0.33262260110903674,"convergio":true}
+integracionMonteCarlo(cuadrado, 0, 1, 100000)
+=> {"resultado":0.3342667009922373,"convergio":true}
+integracionMonteCarlo(cuadrado, 0, 1, 100000)
+=> {"resultado":0.33438354384303004,"convergio":true}

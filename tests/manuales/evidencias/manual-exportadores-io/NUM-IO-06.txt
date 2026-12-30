@@ -1,0 +1,6 @@
+$ node --input-type=module -e 'import { exportarMarkdown } from "./src/io/exportar_markdown.js"; const l = exportarMarkdown({ resultado: null, iteraciones: [{ n: 1, x: null, error: NaN }] }).split("\n"); console.log(l.includes("| 1.000000 | — | NaN |")); console.log(l.includes("—"));'
+true
+true
+
+$ node --input-type=module -e 'import { exportarJSON } from "./src/io/exportar_json.js"; console.log(JSON.stringify(exportarJSON(NaN)));'
+{"timestamp":"2026-12-12T01:07:56.315Z","metodo":null,"parametros":{},"resultado":null,"iteraciones":null}

@@ -1,0 +1,25 @@
+Caso: NUM-PERF-08
+Fecha: 2026-12-27 21:15:23 -04:00
+SHA: d42636300d4a68d23f5966497861d52ac1b70e26
+
+COMANDO EJECUTADO:
+node tmp-perf-08.mjs
+
+CODIGO DEL PLAN:
+import { ejecutarParalelo } from "./src/utils/ejecutar_paralelo.js";
+
+let ticks = 0;
+const reloj = setInterval(() => ticks++, 10);
+const t0 = performance.now();
+const res = await ejecutarParalelo(
+  [1, 2, 3, 4],
+  (n) => { let s = 0; for (let i = 0; i < 5e7; i++) s += i % n; return n; },
+  { maxWorkers: 2 }
+);
+clearInterval(reloj);
+console.log(`resultados=${JSON.stringify(res)} ticks_hilo_principal=${ticks} tiempo_ms=${(performance.now() - t0).toFixed(0)}`);
+
+
+SALIDA REAL:
+resultados=[1,2,3,4] ticks_hilo_principal=11 tiempo_ms=156
+Codigo de salida: 0

@@ -27,7 +27,7 @@ describe('verificarVersion', () => {
         await verificarVersion();
 
         expect(console.log).toHaveBeenCalledWith(
-            'El CLI está actualizado.'
+            'El CLI de chuspanumeric está actualizado.'
         );
     });
 
@@ -42,7 +42,7 @@ describe('verificarVersion', () => {
         await verificarVersion();
 
         expect(console.log).toHaveBeenCalledWith(
-            'Hay una nueva versión disponible: 2.0.0'
+            'Hay una nueva versión de chuspanumeric disponible: 2.0.0'
         );
     });
 

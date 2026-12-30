@@ -1,0 +1,26 @@
+NUM-SEC-06 — Acceso a constructor.constructor en el Playground
+Fecha: 2026-12-23 16:03:38 -0400
+Sistema operativo: Windows 11 Pro 10.0.26300
+Navegador: Google Chrome 159.0.8154.113
+Node.js: v22.23.2 | npm: 10.9.8
+Commit probado: 7da176e69cd27fbb5099c48ad2c61a46e01be6fa
+Página: playground/index.html abierta como file:/// tras npm run build
+Método: Bisección, a = 1, b = 2, tolerancia = 0.0001, máx. iteraciones = 50
+
+f(x) = constructor.constructor('return process')()   (NUM-SEC-06-a.png)
+f(x) = x.constructor.constructor('return 1')()       (NUM-SEC-06-b.png)
+Salida en Resultado en los dos casos:
+ErrorParametros: ChuspaNumeric.biseccion: se esperaba un objeto de opciones { f, a, b, tolerancia, maxIter, timeoutMs }. Se recibió: function.
+
+El mensaje no indica si la expresión se ejecutó, así que se comprobó en la consola del navegador con la misma función que usa el formulario:
+
+> window.ChuspaNumericPlayground.compileExpression("x.constructor.constructor('return 1')()")(5)
+1
+
+> window.ChuspaNumericPlayground.compileExpression("constructor.constructor('return process')()")(5)
+Uncaught ReferenceError: process is not defined
+
+> window.ChuspaNumericPlayground.compileExpression("x.constructor.constructor('return document.title')()")(5)
+"Playground ChuspaNumeric"
+
+El código pasado a constructor.constructor se ejecuta. En el segundo caso el ReferenceError sale de dentro del código inyectado, porque process no existe en el navegador.

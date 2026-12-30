@@ -1,0 +1,18 @@
+== API de JavaScript (Node.js) ==
+$ node --input-type=module -e 'import { secante } from "./src/no-lineales/secante.js"; const err = (fn) => { try { const r = fn(); console.log("SIN ERROR:", JSON.stringify({ resultado: r.resultado, convergio: r.convergio, mensaje: r.mensaje, numIteraciones: r.iteraciones?.length })); } catch (e) { console.log(e.name + ": " + e.message); } }; err(() => secante({ f: (x) => x * x - 2, x0: -1, x1: 1 }));'
+ErrorDominio: ChuspaNumeric.secante: división por cero en la iteración 1.
+
+== Playground (playground/index.html, Firefox 162.0) ==
+Método: Secante — Ecuaciones no lineales
+Campos: f = x^2-2, x0 = -1, x1 = 1, tolerancia = 0.000001, maxIteraciones = 100
+Acción: botón Ejecutar
+Texto del panel Resultado:
+ErrorParametros@file:///home/shadogshow/Escritorio/ChuspaNumeric/dist/chuspanumeric.umd.js:155:7
+secante@file:///home/shadogshow/Escritorio/ChuspaNumeric/dist/chuspanumeric.umd.js:8255:13
+callWithFallbacks/attempts.secante<@file:///home/shadogshow/Escritorio/ChuspaNumeric/playground/playground.js:402:17
+callWithFallbacks@file:///home/shadogshow/Escritorio/ChuspaNumeric/playground/playground.js:426:16
+runSelectedMethod@file:///home/shadogshow/Escritorio/ChuspaNumeric/playground/playground.js:556:39
+@file:///home/shadogshow/Escritorio/ChuspaNumeric/playground/index.html:2:45
+@file:///home/shadogshow/Escritorio/ChuspaNumeric/playground/index.html:3:8
+Filas en Tabla de iteraciones: 1 (mensaje: El resultado no incluye una tabla de iteraciones.)
+Captura: NUM-NL-10-playground.png

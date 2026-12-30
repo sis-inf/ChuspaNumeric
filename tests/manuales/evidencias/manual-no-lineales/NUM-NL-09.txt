@@ -1,0 +1,97 @@
+== API de JavaScript (Node.js) ==
+$ node --input-type=module -e 'import { secante } from "./src/no-lineales/secante.js"; const res = (r, ref, f) => { const u = r.iteraciones.at(-1); console.log(JSON.stringify({ resultado: r.resultado, convergio: r.convergio, mensaje: r.mensaje, numIteraciones: r.iteraciones.length, ultimaIteracion: u, meta: r.meta })); if (ref !== undefined) console.log("errorAbs=" + Math.abs(r.resultado - ref) + " residuoAbs=" + Math.abs(f(r.resultado))); }; res(secante({ f: (x) => x * x - 2, x0: 1, x1: 2 }), Math.SQRT2, (x) => x * x - 2);'
+{"resultado":1.4142135623730954,"convergio":true,"mensaje":"Método convergió correctamente.","numIteraciones":6,"ultimaIteracion":{"n":6,"xPrev":1.41421143847487,"xActual":1.4142135620573204,"xNuevo":1.4142135623730954,"fxPrev":-0.000006007286838860537,"fxActual":-8.931455575122982e-10,"error":3.157749617344052e-10},"meta":{"metodo":"secante","parametros":{"x0":1,"x1":2,"tolerancia":0.000001,"maxIter":100},"tiempo_ms":0.2615959999999973}}
+errorAbs=2.220446049250313e-16 residuoAbs=8.881784197001252e-16
+
+== Playground (playground/index.html, Firefox 162.0) ==
+Método: Secante — Ecuaciones no lineales
+Campos: f = x^2-2, x0 = 1, x1 = 2, tolerancia = 0.000001, maxIteraciones = 100
+Acción: botón Ejecutar
+Texto del panel Resultado:
+{
+  "resultado": 1.4142135623730954,
+  "iteraciones": [
+    {
+      "n": 1,
+      "xPrev": 1,
+      "xActual": 2,
+      "xNuevo": 1.3333333333333335,
+      "fxPrev": -1,
+      "fxActual": 2,
+      "error": 0.6666666666666665
+    },
+    {
+      "n": 2,
+      "xPrev": 2,
+      "xActual": 1.3333333333333335,
+      "xNuevo": 1.4000000000000001,
+      "fxPrev": 2,
+      "fxActual": -0.22222222222222188,
+      "error": 0.06666666666666665
+    },
+    {
+      "n": 3,
+      "xPrev": 1.3333333333333335,
+      "xActual": 1.4000000000000001,
+      "xNuevo": 1.4146341463414633,
+      "fxPrev": -0.22222222222222188,
+      "fxActual": -0.03999999999999959,
+      "error": 0.014634146341463206
+    },
+    {
+      "n": 4,
+      "xPrev": 1.4000000000000001,
+      "xActual": 1.4146341463414633,
+      "xNuevo": 1.41421143847487,
+      "fxPrev": -0.03999999999999959,
+      "fxActual": 0.0011897679952408424,
+      "error": 0.00042270786659326376
+    },
+    {
+      "n": 5,
+      "xPrev": 1.4146341463414633,
+      "xActual": 1.41421143847487,
+      "xNuevo": 1.4142135620573204,
+      "fxPrev": 0.0011897679952408424,
+      "fxActual": -0.000006007286838860537,
+      "error": 0.00000212358245033073
+    },
+    {
+      "n": 6,
+      "xPrev": 1.41421143847487,
+      "xActual": 1.4142135620573204,
+      "xNuevo": 1.4142135623730954,
+      "fxPrev": -0.000006007286838860537,
+      "fxActual": -8.931455575122982e-10,
+      "error": 3.157749617344052e-10
+    }
+  ],
+  "convergio": true,
+  "mensaje": "Método convergió correctamente.",
+  "meta": {
+    "metodo": "secante",
+    "parametros": {
+      "x0": 1,
+      "x1": 2,
+      "tolerancia": 0.000001,
+      "maxIter": 100
+    },
+    "tiempo_ms": 0
+  }
+}
+Filas en Tabla de iteraciones: 6 (columnas: n, xPrev, xActual, xNuevo, fxPrev, fxActual, error)
+Captura: NUM-NL-09-playground.png
+
+== Comparador de métodos (Comparación lado a lado, Firefox 162.0) ==
+Método A: Secante
+Método B: Falsa posición
+Campos: comparison-function = x^2-2, comparison-a = 1, comparison-b = 2, comparison-tolerance = 0.000001, comparison-max = 100
+Acción: botón Comparar métodos
+Estado: Comparación ejecutada: Secante vs Falsa posición.
+Resumen de la comparación
+Método	Resultado	Iteraciones	Convergió	Tiempo (ms)	Error
+Secante	1.414213562	6	Sí	0.000	
+Falsa posición	1.4142135	9	Sí	0.000
+Filas en la tabla de Secante: 6; última fila (n, xPrev, xActual, xNuevo, fxPrev, fxActual, error): 6	1.41421143847487	1.4142135620573204	1.4142135623730954	-0.000006007286838860537	-8.931455575122982e-10	3.157749617344052e-10
+Filas en la tabla de Falsa posición: 9
+Captura: NUM-NL-09-comparador.png

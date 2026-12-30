@@ -1,0 +1,90 @@
+{
+  "ui": {
+    "title": "Playground ChuspaNumeric",
+    "heading": "Prueba métodos numéricos en el navegador",
+    "description": "Ejecuta métodos representativos de ChuspaNumeric directamente desde el navegador, sin instalar dependencias ni levantar un servidor.",
+    "bundleInfo": "Este playground carga el bundle local",
+    "checkingBundle": "Verificando bundle UMD...",
+    "bundleLoaded": "Bundle UMD cargado correctamente desde ../dist/chuspanumeric.umd.js.",
+    "bundleNotFound": "No se detectó el bundle UMD. Verifica que exista dist/chuspanumeric.umd.js.",
+    "method": "Método",
+    "result": "Resultado",
+    "iterationsTable": "Tabla de iteraciones",
+    "execute": "Ejecutar",
+    "loadExample": "Cargar ejemplo",
+    "executeMethod": "Ejecuta un método para ver el resultado.",
+    "exampleLoaded": "Ejemplo cargado. Presiona Ejecutar.",
+    "noIterations": "El resultado no incluye una tabla de iteraciones.",
+    "maxIterations": "Máx. iteraciones",
+    "tolerance": "Tolerancia",
+    "subintervals": "Subintervalos",
+    "coefficients": "Coeficientes",
+    "matrix": "Matriz A",
+    "vector": "Vector b",
+    "step": "Paso h",
+    "steps": "Pasos",
+    "comparison": {
+      "title": "Comparación lado a lado",
+      "description": "Selecciona dos métodos compatibles de búsqueda de raíces, usa los mismos parámetros de entrada y compara la velocidad de convergencia mediante sus tablas de iteraciones y una gráfica superpuesta del error.",
+      "methodA": "Método A",
+      "methodB": "Método B",
+      "compare": "Comparar métodos",
+      "executed": "Comparación ejecutada",
+      "error": "Error",
+      "iteration": "Iteración",
+      "maxError": "Máx. error",
+      "noErrorData": "No se encontraron datos de error para graficar.",
+      "tableA": "Iteraciones del método A",
+      "tableB": "Iteraciones del método B"
+    }
+  },
+  "metodos": {
+    "biseccion": {
+      "label": "Bisección",
+      "category": "Ecuaciones no lineales",
+      "description": "Método de intervalo para encontrar una raíz de f(x)."
+    },
+    "newton": {
+      "label": "Newton-Raphson",
+      "category": "Ecuaciones no lineales",
+      "description": "Método abierto que usa f(x), su derivada y un valor inicial."
+    },
+    "secante": {
+      "label": "Secante",
+      "category": "Ecuaciones no lineales",
+      "description": "Método abierto que aproxima la raíz usando dos valores iniciales."
+    },
+    "gauss": {
+      "label": "Eliminación Gaussiana",
+      "category": "Sistemas lineales",
+      "description": "Resuelve un sistema lineal Ax = b."
+    },
+    "horner": {
+      "label": "Método de Horner",
+      "category": "Polinomios",
+      "description": "Evalúa un polinomio en un punto usando el esquema de Horner."
+    },
+    "trapecio": {
+      "label": "Regla del Trapecio",
+      "category": "Integración numérica",
+      "description": "Aproxima una integral definida con la regla del trapecio."
+    },
+    "eulerMejorado": {
+      "label": "Euler mejorado",
+      "category": "Ecuaciones diferenciales",
+      "description": "Aproxima la solución de una EDO de primer orden y' = f(x, y)."
+    },
+    "falsaPosicion": {
+      "label": "Falsa posición"
+    }
+  },
+  "errores": {
+    "methodNotFound": "No se encontró el método exportado para",
+    "searchedNames": "Nombres buscados",
+    "executionFailed": "No se pudo ejecutar el método seleccionado.",
+    "invalidMethods": "Selecciona dos métodos válidos.",
+    "sameMethods": "Selecciona dos métodos distintos para comparar.",
+    "methodNotExported": "No se encontró el método exportado:",
+    "comparisonFailed": "No se pudo completar la comparación."
+  }
+}

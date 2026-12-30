@@ -1,0 +1,10 @@
+NUM-CLI-07 — Ejecutar Newton-Raphson sin la derivada
+Fecha: 2026-12-11 23:20:10 -0400
+Sistema operativo: Windows 11 Pro 10.0.26300 (AMD64), Git Bash
+Node.js: v22.23.2
+npm: 10.9.8
+Commit probado: 443825b4bcddd5be10de3754f06626656d6d86b6
+
+$ node src/cli/trazo-cli.js newtonRaphson --f "x^2 - 4" --x0 3
+Error: Debe proporcionar --f, --df y --x0.
+[código de salida: 1]

@@ -1,0 +1,36 @@
+
+ChuspaNumeric CLI
+---------
+
+Uso:
+  chuspanumeric <metodo> [opciones]
+
+M├⌐todos disponibles:
+  biseccion
+  newtonRaphson
+
+Opciones generales:
+  --help          Muestra esta ayuda
+  --grafico       Muestra un gr├ífico ASCII del error por iteraci├│n
+
+Opciones para biseccion:
+  --f             Funci├│n, ejemplo: "x^2-4"
+  --a             Extremo izquierdo
+  --b             Extremo derecho
+  --tol           Tolerancia opcional (tambi├⌐n --tolerancia)
+  --maxIter       M├íximo de iteraciones opcional
+
+Ejemplo:
+  chuspanumeric biseccion --f "x^2-4" --a 0 --b 3 --tol 0.0001
+
+Opciones para newtonRaphson:
+  --f             Funci├│n, ejemplo: "x^2-4"
+  --df            Derivada, ejemplo: "2*x"
+  --x0            Valor inicial
+  --tol           Tolerancia opcional (tambi├⌐n --tolerancia)
+  --maxIter       M├íximo de iteraciones opcional
+
+Ejemplo:
+  chuspanumeric newtonRaphson --f "x^2-4" --df "2*x" --x0 3 --tol 0.0001
+
+Codigo de salida: 0

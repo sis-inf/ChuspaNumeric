@@ -1,0 +1,139 @@
+NUM-SEC-07 — Paréntesis anidados y expresión larga
+Fecha: 2026-12-23 16:00:41 -0400
+Sistema operativo: Windows 11 Pro 10.0.26300, Git Bash
+Node.js: v22.23.2 | npm: 10.9.8
+Commit probado: 7da176e69cd27fbb5099c48ad2c61a46e01be6fa
+
+$ node --input-type=module -e "import { parsearExpresion } from './src/utils/parser_expresiones.js';
+const expr = '('.repeat(150) + 'x + 1' + ')'.repeat(150);
+console.log('longitud de la expresión:', expr.length);
+const t = performance.now();
+try { console.log('resultado en x=1:', parsearExpresion(expr)(1)); }
+catch (e) { console.log(e.name + ': ' + e.message.slice(0, 300)); }
+console.log('tiempo (ms):', Math.round(performance.now() - t));"
+longitud de la expresión: 305
+resultado en x=1: 2
+tiempo (ms): 7
+Código de salida: 0
+
+$ node --input-type=module -e "import { parsearExpresion } from './src/utils/parser_expresiones.js';
+const expr = Array(5000).fill('x').join(' + ');
+console.log('longitud de la expresión:', expr.length);
+const t = performance.now();
+try { console.log('resultado en x=1:', parsearExpresion(expr)(1)); }
+catch (e) { console.log(e.name + ': ' + e.message.slice(0, 300)); }
+console.log('tiempo (ms):', Math.round(performance.now() - t));"
+longitud de la expresión: 19997
+Error: parsearExpresion: expresión inválida "x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x 
+tiempo (ms): 34
+Código de salida: 0
+
+$ node src/cli/trazo-cli.js biseccion --f "<150 paréntesis anidados>" --a -3 --b 2   (305 caracteres)
+{
+  "resultado": -1.0000001192092896,
+  "iteraciones": [
+    {
+      "n": 1,
+      "a": -3,
+      "b": 2,
+      "c": -0.5,
+      "fa": -2,
+      "fb": 3,
+      "fc": 0.5,
+      "error": 2.5
+    },
+    {
+      "n": 2,
+      "a": -3,
+      "b": -0.5,
+      "c": -1.75,
+      "fa": -2,
+      "fb": 0.5,
+      "fc": -0.75,
+      "error": 1.25
+    },
+    {
+      "n": 3,
+      "a": -1.75,
+      "b": -0.5,
+      "c": -1.125,
+      "fa": -0.75,
+      "fb": 0.5,
+      "fc": -0.125,
+      "error": 0.625
+    },
+    {
+      "n": 4,
+      "a": -1.125,
+      "b": -0.5,
+      "c": -0.8125,
+      "fa": -0.125,
+      "fb": 0.5,
+      "fc": 0.1875,
+      "error": 0.3125
+    },
+    {
+      "n": 5,
+      "a": -1.
+[salida recortada a 700 caracteres] Código de salida: 0, tiempo total (ms): 3301
+
+$ node src/cli/trazo-cli.js biseccion --f "<500 sumas de x>" --a -1 --b 2   (1997 caracteres)
+{
+  "resultado": -2.384185791015625e-7,
+  "iteraciones": [
+    {
+      "n": 1,
+      "a": -1,
+      "b": 2,
+      "c": 0.5,
+      "fa": -500,
+      "fb": 1000,
+      "fc": 250,
+      "error": 1.5
+    },
+    {
+      "n": 2,
+      "a": -1,
+      "b": 0.5,
+      "c": -0.25,
+      "fa": -500,
+      "fb": 250,
+      "fc": -125,
+      "error": 0.75
+    },
+    {
+      "n": 3,
+      "a": -0.25,
+      "b": 0.5,
+      "c": 0.125,
+      "fa": -125,
+      "fb": 250,
+      "fc": 62.5,
+      "error": 0.375
+    },
+    {
+      "n": 4,
+      "a": -0.25,
+      "b": 0.125,
+      "c": -0.0625,
+      "fa": -125,
+      "fb": 62.5,
+      "fc": -31.25,
+      "error": 0.1875
+    },
+    {
+      "n": 5,
+      "a": -0.
+[salida recortada a 700 caracteres] Código de salida: 0, tiempo total (ms): 4501
+
+$ node src/cli/trazo-cli.js biseccion --f "<5000 sumas de x>" --a -1 --b 2   (19997 caracteres)
+Error: Expresión matemática inválida en --f.
+
+[salida recortada a 700 caracteres] Código de salida: 1, tiempo total (ms): 4864
+
+$ node --input-type=module -e "import { parsearExpresion } from './src/utils/parser_expresiones.js';
+try { parsearExpresion(Array(5000).fill('x').join(' + '))(1); }
+catch (e) { console.log(e.name + ': ' + e.message.slice(0, 60) + ' [...] ' + e.message.slice(-60)); console.log('causa:', e.cause.name + ': ' + e.cause.message); }"
+Error: parsearExpresion: expresión inválida "x + x + x + x + x + x  [...] x + x + x + x + x + x + x". Maximum call stack size exceeded
+causa: RangeError: Maximum call stack size exceeded
+Código de salida: 0

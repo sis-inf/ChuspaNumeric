@@ -1,0 +1,4 @@
+== API de JavaScript (Node.js) ==
+$ node --input-type=module -e 'import { puntoFijo } from "./src/no-lineales/punto-fijo.js"; const res = (r, ref, f) => { const u = r.iteraciones.at(-1); console.log(JSON.stringify({ resultado: r.resultado, convergio: r.convergio, mensaje: r.mensaje, numIteraciones: r.iteraciones.length, ultimaIteracion: u, meta: r.meta })); if (ref !== undefined) console.log("errorAbs=" + Math.abs(r.resultado - ref) + " residuoAbs=" + Math.abs(f(r.resultado))); }; res(puntoFijo({ g: (x) => Math.cos(x), x0: 0.5 }), 0.7390851332151607, (x) => Math.cos(x) - x);'
+{"resultado":0.7390848229131413,"convergio":true,"mensaje":"El método de punto fijo convergió con éxito.","numIteraciones":34,"ultimaIteracion":{"n":34,"x":0.7390855938689606,"gx":0.7390848229131413,"error":7.70955819295871e-7},"meta":{"metodo":"Punto Fijo","parametros":{"x0":0.5,"tolerancia":0.000001,"maxIter":100},"tiempo_ms":0}}
+errorAbs=3.1030201941284474e-7 residuoAbs=5.193251567670032e-7

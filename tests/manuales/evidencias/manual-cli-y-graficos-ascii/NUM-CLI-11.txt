@@ -1,0 +1,34 @@
+NUM-CLI-11 — Comprobar la entrada bin declarada en package.json
+Fecha: 2026-12-11 23:20:27 -0400
+Sistema operativo: Windows 11 Pro 10.0.26300 (AMD64), Git Bash
+Node.js: v22.23.2
+npm: 10.9.8
+Commit probado: 443825b4bcddd5be10de3754f06626656d6d86b6
+
+$ grep -A 2 '"bin"' package.json
+  "bin": {
+    "chuspanumeric": "./src/cli/trazo-cli.js"
+  },
+[código de salida: 0]
+
+$ ls -l src/cli/trazo-cli.js
+-rwxr-xr-x 1 Usuario 197609 4701 Dec 11 06:43 src/cli/trazo-cli.js
+[código de salida: 0]
+
+$ ls -l src/cli/chuspanumeric-cli.js
+ls: cannot access 'src/cli/chuspanumeric-cli.js': No such file or directory
+[código de salida: 2]
+
+$ git ls-files src/cli
+src/cli/completion.bash
+src/cli/completion.zsh
+src/cli/grafico_ascii.js
+src/cli/trazo-cli.js
+src/cli/verificar_version.js
+[código de salida: 0]
+
+$ git log --oneline -3 -- package.json
+7b58052 chore(deps): bump rollup from 4.69.2 to 4.70.0
+df318ac chore(deps): bump rollup from 4.68.8 to 4.69.2
+4541a0f Merge pull request #1964 from sis-inf/dependabot/npm_and_yarn/dev/eslint-10.16.0
+[código de salida: 0]

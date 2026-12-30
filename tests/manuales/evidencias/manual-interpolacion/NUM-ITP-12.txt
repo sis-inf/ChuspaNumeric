@@ -1,0 +1,1 @@
+ErrorParametros: ChuspaNumeric.lagrangeBaricentrica: 'valores' debe ser un array de la misma longitud que 'nodos' (esperado: arreglo de longitud 3, recibido: arreglo (longitud 2)).

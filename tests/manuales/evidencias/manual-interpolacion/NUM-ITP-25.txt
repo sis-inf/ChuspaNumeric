@@ -1,0 +1,1 @@
+{"resultado":46,"warnings":["x=4 está fuera del rango de los nodos [0, 3]: se extrapola con el polinomio del tramo más cercano y el resultado puede ser poco fiable."]}

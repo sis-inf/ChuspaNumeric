@@ -1,0 +1,44 @@
+NUM-CLI-01 — Mostrar ayuda mediante --help
+Fecha: 2026-12-11 23:19:47 -0400
+Sistema operativo: Windows 11 Pro 10.0.26300 (AMD64), Git Bash
+Node.js: v22.23.2
+npm: 10.9.8
+Commit probado: 443825b4bcddd5be10de3754f06626656d6d86b6
+
+$ node src/cli/trazo-cli.js --help
+
+ChuspaNumeric CLI
+---------
+
+Uso:
+  chuspanumeric <metodo> [opciones]
+
+Métodos disponibles:
+  biseccion
+  newtonRaphson
+
+Opciones generales:
+  --help          Muestra esta ayuda
+  --grafico       Muestra un gráfico ASCII del error por iteración
+
+Opciones para biseccion:
+  --f             Función, ejemplo: "x^2-4"
+  --a             Extremo izquierdo
+  --b             Extremo derecho
+  --tol           Tolerancia opcional (también --tolerancia)
+  --maxIter       Máximo de iteraciones opcional
+
+Ejemplo:
+  chuspanumeric biseccion --f "x^2-4" --a 0 --b 3 --tol 0.0001
+
+Opciones para newtonRaphson:
+  --f             Función, ejemplo: "x^2-4"
+  --df            Derivada, ejemplo: "2*x"
+  --x0            Valor inicial
+  --tol           Tolerancia opcional (también --tolerancia)
+  --maxIter       Máximo de iteraciones opcional
+
+Ejemplo:
+  chuspanumeric newtonRaphson --f "x^2-4" --df "2*x" --x0 3 --tol 0.0001
+
+[código de salida: 0]

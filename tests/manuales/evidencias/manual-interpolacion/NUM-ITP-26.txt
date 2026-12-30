@@ -1,0 +1,1 @@
+ErrorParametros: ChuspaNumeric.splineCubicoNatural: 'xs' y 'ys' deben tener la misma longitud. Se recibió: xs=3, ys=2.

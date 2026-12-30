@@ -1,0 +1,25 @@
+{
+  "name": "Playground ChuspaNumeric",
+  "short_name": "ChuspaNumeric",
+  "description": "Ejecuta métodos numéricos de ChuspaNumeric directamente desde el navegador, como una calculadora numérica instalable.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6fb",
+  "theme_color": "#2563eb",
+  "lang": "es",
+  "dir": "ltr",
+  "categories": [
+    "education",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%2796%27%20fill%3D%27%232563eb%27%2F%3E%3Cpath%20d%3D%27M96%20416V96M96%20416H416%27%20stroke%3D%27%23fff%27%20stroke-width%3D%2724%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3Cpath%20d%3D%27M136%20352C216%20352%20232%20160%20296%20160S376%20128%20400%20128%27%20stroke%3D%27%23fff%27%20stroke-width%3D%2728%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
