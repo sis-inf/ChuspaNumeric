@@ -29,6 +29,7 @@
  */
 
 import { compile } from 'mathjs';
+import { ErrorParametros, ErrorDominio } from '../core/errores.js';
 
 /**
  * @callback FuncionExpresionNumerica
@@ -46,11 +47,11 @@ import { compile } from 'mathjs';
  *
  * @param {string} expresionString Expresión matemática en formato string.
  * @returns {ExpresionCompilada} Expresión compilada lista para evaluarse con un scope.
- * @throws {Error} Si la expresión no es un string, está vacía o tiene sintaxis inválida.
+ * @throws {ErrorParametros} Si la expresión no es un string, está vacía o tiene sintaxis inválida.
  */
 function compilarExpresionSegura(expresionString) {
   if (typeof expresionString !== 'string') {
-    throw new Error(
+    throw new ErrorParametros(
       `parsearExpresion: se esperaba un string. Se recibió: ${typeof expresionString}.`
     );
   }
@@ -58,7 +59,7 @@ function compilarExpresionSegura(expresionString) {
   const expr = expresionString.trim();
 
   if (expr.length === 0) {
-    throw new Error(
+    throw new ErrorParametros(
       'parsearExpresion: la expresión no puede estar vacía.'
     );
   }
@@ -68,10 +69,11 @@ function compilarExpresionSegura(expresionString) {
     return /** @type {ExpresionCompilada} */ (compile(expr));
   } catch (e) {
     const detalleError = e instanceof Error ? e.message : String(e);
-    throw new Error(
-      `parsearExpresion: expresión inválida "${expr}". ${detalleError}`,
-      { cause: e }
+    const error = new ErrorParametros(
+      `parsearExpresion: expresión inválida "${expr}". ${detalleError}`
     );
+    error.cause = e;
+    throw error;
   }
 }
 
@@ -80,12 +82,13 @@ function compilarExpresionSegura(expresionString) {
  *
  * @param {ExpresionCompilada} exprCompilada Expresión previamente compilada con `mathjs`.
  * @returns {FuncionExpresionNumerica} Función evaluable con scope restringido a `{ x }`.
- * @throws {Error} Si `x` no es un número finito o si la evaluación produce un valor no numérico/finito.
+ * @throws {ErrorParametros} Si `x` no es un número finito.
+ * @throws {ErrorDominio} Si la evaluación produce un valor no numérico/finito.
  */
 function crearEvaluadorExpresion(exprCompilada) {
   return function evaluarEnX(x) {
     if (typeof x !== 'number' || !isFinite(x)) {
-      throw new Error(
+      throw new ErrorParametros(
         `parsearExpresion: x debe ser un número finito. Se recibió: ${x}.`
       );
     }
@@ -93,7 +96,7 @@ function crearEvaluadorExpresion(exprCompilada) {
     const resultado = exprCompilada.evaluate({ x });
 
     if (typeof resultado !== 'number' || !isFinite(resultado)) {
-      throw new Error(
+      throw new ErrorDominio(
         `parsearExpresion: la expresión produjo un resultado no numérico en x=${x}. ` +
         `Resultado: ${resultado}.`
       );
@@ -120,9 +123,9 @@ function crearEvaluadorExpresion(exprCompilada) {
  * @returns {FuncionExpresionNumerica} Función JS de la forma `(x) => number` lista para
  *                                     pasarse a cualquier método numérico de ChuspaNumeric.
  *
- * @throws {Error} Si la expresión está vacía o no es un string.
- * @throws {Error} Si la expresión contiene sintaxis inválida.
- * @throws {Error} Si la evaluación produce un resultado no numérico.
+ * @throws {ErrorParametros} Si la expresión está vacía o no es un string.
+ * @throws {ErrorParametros} Si la expresión contiene sintaxis inválida.
+ * @throws {ErrorDominio} Si la evaluación produce un resultado no numérico.
  *
  * @example
  * // Expresión simple
